@@ -19,6 +19,8 @@
       <label>What are you building?<textarea name="pitch" maxlength="400" required></textarea></label>
       <label>Skills needed · up to 8, separated by commas<input name="skills" placeholder="React, SQL, CSS" required></label>
       <label>Open spots<input type="number" name="slots" min="1" max="10" value="1" required></label>
+      <label>Role needed (optional)<select name="requiredRole"><option value="">Any role</option><% for (const role of roles) { %><option><%= role %></option><% } %></select></label>
+      <label>Expected hours per week (optional)<input type="number" name="weeklyHours" min="1" max="40"></label>
       <button>Publish project</button>
     </form>
   </details>
@@ -26,18 +28,35 @@
   <% } %>
   <form class="match" action="<%= demo ? '/projects/demo' : '/projects' %>">
     <% if (mine) { %><input type="hidden" name="view" value="mine"><% } %>
-    <label>Rank by your skills<input name="skills" value="<%= skills.join(', ') %>" placeholder="React, Python, Git"></label>
+    <label>Your skills<input name="skills" value="<%= developer.skills.join(', ') %>" placeholder="React, Python, Git"></label>
+    <label>Preferred role<select name="role"><option value="">Any role</option><% for (const role of roles) { %><option <%= developer.role === role ? 'selected' : '' %>><%= role %></option><% } %></select></label>
+    <label>Available hours weekly<input name="hours" type="number" min="0" max="40" value="<%= developer.weeklyHours ?? '' %>" placeholder="Optional"></label>
     <button>Find matches</button>
   </form>
-  <p><%= demo ? 'Sample teams' : 'Latest 100 projects in this view' %> · <%= skills.length ? 'Ranked by the share of required skills you match' : 'Default order' %></p>
+  <p><%= demo ? 'Sample teams' : 'Latest 100 projects in this view' %> · <%= developer.skills.length || developer.role || developer.weeklyHours !== null ? 'Ranked by explainable fit' : 'Default order' %></p>
   <section>
   <% if (!cards.length) { %><p>No projects here yet. Publish a project or explore other teams.</p><% } %>
   <% for (const p of cards) { %>
     <article>
       <small><%= p.slots ? p.slots + ' OPEN' : 'FULL' %> · <%= p.owner ? 'YOUR PROJECT' : p.creator %></small>
       <h2><%= p.title %></h2><p><%= p.pitch %></p>
-      <div class="stack"><% for (const tag of p.skills) { %><span class="<%= p.matches.includes(tag) ? 'hit' : '' %>"><%= tag %></span><% } %></div>
-      <% if (skills.length) { %><p><%= p.matches.length %> of <%= p.skills.length %> skills match</p><% } %>
+      <% if (p.requiredRole || p.weeklyHours) { %><p><%= p.requiredRole || 'Any role' %><%= p.weeklyHours ? ' · ' + p.weeklyHours + ' hrs/week' : '' %></p><% } %>
+      <div class="stack"><% for (const tag of p.match.required) { %><span class="<%= p.matches.includes(tag) ? 'hit' : '' %>"><%= tag %></span><% } %></div>
+      <% if (p.match.score !== null) { %>
+        <div class="fit">
+          <strong><%= Math.round(p.match.score) %>% fit</strong>
+          <meter min="0" max="100" value="<%= p.match.score %>" aria-label="Project fit"></meter>
+          <details><summary>Why this match?</summary>
+            <% if (developer.skills.length && p.match.required.length) { %>
+              <p><%= p.matches.length %> of <%= p.match.required.length %> skills match. <%= p.match.missing.length ? 'Skill gaps: ' + p.match.missing.join(', ') + '.' : 'All required skills match.' %></p>
+            <% } %>
+            <% for (const factor of p.match.breakdown) { %>
+              <p><%= factor.label %>: <%= (factor.value * 100).toFixed(1) %>% × <%= (factor.effectiveWeight * 100).toFixed(1) %>% weight = <%= factor.points.toFixed(1) %> points.</p>
+            <% } %>
+            <small>Only factors with information on both sides are scored. Values are rounded; fit is a rule-based estimate, not hiring probability.</small>
+          </details>
+        </div>
+      <% } else { %><p>No comparable preferences yet.</p><% } %>
       <% if (demo) { %>
         <small>PREVIEW ONLY</small>
       <% } else if (p.owner) { %>

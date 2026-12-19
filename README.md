@@ -44,13 +44,13 @@ The [API routes](routes/postRoutes.js) expose separate JSON endpoints for posts.
 
 ## Find teammates
 
-![Three fictional teams ranked by skill overlap](docs/team-board.webp)
+![Earlier collaboration-board preview with fictional teams](docs/team-board.webp)
 
 After starting the app, open [the interactive demo](http://localhost:5000/projects/demo). Switch the skills from React and Node.js to Python and SQL to see the team order change. The sample teams are fictional.
 
-For the persistent board, sign in at `/projects` and publish a brief with 1–10 openings. Use a second test account to request a spot. The owner can accept or decline under **My projects & requests**. Only the requester and owner see a request's note.
+For the persistent board, sign in at `/projects` and publish a brief with 1–10 openings and optional role and weekly time commitment. Use a second test account to request a spot. The owner can accept or decline under **My projects & requests**. Only the requester and owner see a request's note.
 
-The board ranks up to 100 recent projects by the fraction of required skills matched, ignoring case and duplicates. MongoDB checks ownership, pending status and remaining capacity in one update before assigning a spot. Run `node --test tests/projects.test.js` against local MongoDB (or set TEST_MONGO_URI). The test creates and removes a uniquely named test database.
+The board ranks up to 100 recent projects by an explainable fit score: skill coverage, optional role and weekly availability. See [the matching algorithm](docs/MATCHING.md) for exact scoring, complexity and limitations. MongoDB checks ownership, pending status and remaining capacity in one update before assigning a spot. Run `node --test tests/projects.test.js` against local MongoDB (or set TEST_MONGO_URI). The test creates and removes a uniquely named test database.
 
 
 ## Engineering notes

@@ -7,6 +7,8 @@ const projectSchema = new Schema({
     title: { type: String, required: true, maxlength: 80 },
     pitch: { type: String, required: true, maxlength: 400 },
     skills: [String],
+    requiredRole: { type: String, enum: require('../services/matchingService').ROLES },
+    weeklyHours: { type: Number, min: 1, max: 40, validate: Number.isInteger },
     slots: { type: Number, required: true, min: 1, max: 10 },
     requests: [{
         applicant: userRef,
