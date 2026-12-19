@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find teammates · DevConnect</title>
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/projects.css">
+</head><body>
+<div class="navbar-wrapper"><%- include('../partials/navbar') %></div>
+<main class="board">
+  <header><small>DEVCONNECT / COLLABORATION</small>
+    <h1>Find your next team.</h1>
+    <p>Share what you’re building or join a project that needs your skills.</p>
+  </header>
+  <% if (demo) { %>
+  <p style="margin-top:20px">Interactive preview · Three fictional teams. <a href="/auth/register"><u>Register to join real projects</u></a></p>
+  <% } else { %>
+  <details class="launch"><summary>＋ Create a project</summary>
+    <form method="post" action="/projects">
+      <label>Project name<input name="title" maxlength="80" required></label>
+      <label>What are you building?<textarea name="pitch" maxlength="400" required></textarea></label>
+      <label>Skills needed · up to 8, separated by commas<input name="skills" placeholder="React, SQL, CSS" required></label>
+      <label>Open spots<input type="number" name="slots" min="1" max="10" value="1" required></label>
+      <button>Publish project</button>
+    </form>
+  </details>
+  <nav><a href="/projects" aria-current="<%= !mine %>">Discover</a><a href="/projects?view=mine" aria-current="<%= mine %>">My projects & requests</a></nav>
+  <% } %>
+  <form class="match" action="<%= demo ? '/projects/demo' : '/projects' %>">
+    <% if (mine) { %><input type="hidden" name="view" value="mine"><% } %>
+    <label>Rank by your skills<input name="skills" value="<%= skills.join(', ') %>" placeholder="React, Python, Git"></label>
+    <button>Find matches</button>
+  </form>
+  <p><%= demo ? 'Sample teams' : 'Latest 100 projects in this view' %> · <%= skills.length ? 'Ranked by the share of required skills you match' : 'Default order' %></p>
+  <section>
+  <% if (!cards.length) { %><p>No projects here yet. Publish a project or explore other teams.</p><% } %>
+  <% for (const p of cards) { %>
+    <article>
+      <small><%= p.slots ? p.slots + ' OPEN' : 'FULL' %> · <%= p.owner ? 'YOUR PROJECT' : p.creator %></small>
+      <h2><%= p.title %></h2><p><%= p.pitch %></p>
+      <div class="stack"><% for (const tag of p.skills) { %><span class="<%= p.matches.includes(tag) ? 'hit' : '' %>"><%= tag %></span><% } %></div>
+      <% if (skills.length) { %><p><%= p.matches.length %> of <%= p.skills.length %> skills match</p><% } %>
+      <% if (demo) { %>
+        <small>PREVIEW ONLY</small>
+      <% } else if (p.owner) { %>
+        <strong>Requests (<%= p.requests.length %>)</strong>
+        <% for (const r of p.requests) { %>
+          <div class="request"><b><%= r.applicant?.name || 'Former member' %></b> · <%= r.status %><p><%= r.message %></p>
+          <% if (r.status === 'pending') { %>
+            <form method="post" action="/projects/<%= p._id %>/review/<%= r._id %>">
+              <% if (p.slots) { %><button name="decision" value="accepted">Accept</button><% } %>
+              <button name="decision" value="declined">Decline</button>
+            </form>
+          <% } %></div>
+        <% } %>
+      <% } else if (p.requests.length) { %>
+        <strong>Your request · <%= p.requests[0].status === 'pending' && !p.slots ? 'team full' : p.requests[0].status %></strong>
+      <% } else if (p.slots) { %>
+        <form method="post" action="/projects/<%= p._id %>/join">
+          <label>What can you contribute?<input name="message" required maxlength="200" placeholder="I can build the search API"></label>
+          <button>Request to join</button>
+        </form>
+      <% } %>
+    </article>
+  <% } %>
+  </section>
+</main></body></html>

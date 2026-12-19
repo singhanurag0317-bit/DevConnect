@@ -1,5 +1,6 @@
 <nav class="navbar">
     <a href="/" class="navbar-brand">DevConnect</a>
+    <a href="<%= typeof user !== 'undefined' && user ? '/projects' : '/projects/demo' %>" class="nav-link">Find teammates</a>
     <div class="navbar-links">
         <a href="/explore" class="nav-link">Explore</a>
         <a href="/dashboard" class="nav-link">Dashboard</a>

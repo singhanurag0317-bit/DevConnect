@@ -82,6 +82,8 @@ router.get('/auth/logout', (req, res) => {
     res.redirect('/auth/login');
 });
 
+router.use('/projects', getCurrentUser, require('./projects'));
+
 // DASHBOARD
 router.get('/dashboard', getCurrentUser, async (req, res) => {
     if (!req.user) return res.redirect('/auth/login');
