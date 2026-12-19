@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= profile.name %> · DevConnect</title>
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/projects.css"><link rel="stylesheet" href="/css/profile.css">
+</head><body><div class="navbar-wrapper"><%- include('../partials/navbar') %></div>
+<main class="board profile">
+  <header>
+    <div class="profile-heading"><div class="profile-avatar" aria-hidden="true"><%= profile.name.charAt(0).toUpperCase() %></div>
+    <div><h1><%= profile.name %></h1><p><%= profile.headline || 'Developer' %></p><% if(profile.location){%><p><%= profile.location %></p><%}%></div></div>
+    <% if(own){%><p>Profile visibility: <%= profile.profileVisibility || 'public' %></p><a class="btn btn-secondary" href="/developers/me/edit">Edit profile</a><%}%>
+  </header>
+  <section class="profile-grid">
+  <article><h2>About</h2><p class="profile-prose"><%= profile.bio || 'No introduction yet.' %></p>
+    <% if(profile.education){%><h3>Education</h3><p><%= profile.education %></p><%}%>
+    <% if(profile.experience){%><h3>Experience</h3><p class="profile-prose"><%= profile.experience %></p><%}%>
+  </article>
+  <article><h2>Collaboration</h2><p><%= profile.preferredRole || 'Role not specified' %> · <%= profile.weeklyHours == null ? 'Availability not specified' : profile.weeklyHours + ' hrs/week' %></p>
+    <div class="stack"><% for(const skill of profile.skills || []){%><span><%= skill %></span><%}%></div>
+    <% if(!profile.skills?.length){%><p>No skills added yet.</p><%}%>
+    <% if(own){%><a class="btn btn-primary" href="/projects">Discover matched projects</a><%}%>
+  </article>
+  <article><h2>Links</h2>
+    <% if(profile.githubUrl){%><p><a href="<%= profile.githubUrl %>" rel="noopener noreferrer">GitHub ↗</a></p><%}%>
+    <% if(profile.linkedinUrl){%><p><a href="<%= profile.linkedinUrl %>" rel="noopener noreferrer">LinkedIn ↗</a></p><%}%>
+    <% if(profile.portfolioUrl){%><p><a href="<%= profile.portfolioUrl %>" rel="noopener noreferrer">Portfolio ↗</a></p><%}%>
+    <% if(!profile.githubUrl && !profile.linkedinUrl && !profile.portfolioUrl){%><p>No links added yet.</p><%}%>
+  </article>
+  </section>
+</main></body></html>

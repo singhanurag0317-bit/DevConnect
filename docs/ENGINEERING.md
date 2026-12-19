@@ -60,10 +60,24 @@ OAuth and production security review remain pending.
 - [x] Rule-based project recommendation service with configurable skill/role/availability weights and gap explanations.
 - [x] Optional project role and weekly-commitment fields; old documents remain supported.
 - [x] Public demo and landing messaging reflect actual capabilities, without unverified testimonials.
-- [ ] Persist developer preferences in profiles; add experience, interests and complementary skills, developer discovery; validate ranking quality with labeled evaluation data.
+- [x] PR #4 merged after tests on isolated MongoDB passed ([run](https://github.com/singhanurag0317-bit/DevConnect/actions/runs/50509739741)).
+- [x] Persist developer skills, role and availability; public/private profile pages and editing.
+- [x] Professional headline, bio, education, experience, location and validated links.
+- [x] Small-screen navigation menu; profile detail privacy applied to public post author bio.
+- [x] Chromium fixture-based smoke checks at 390px and 1366px on matching, profile and edit screens; expanded match explanations and mobile menu; no horizontal overflow detected. Not a full accessibility or database-backed E2E audit.
+- [ ] Avatar upload, skill proficiency, experience weighting, interests, complementary skills, developer search; validate ranking quality with labeled evaluation data.
 - [ ] Complete profile, applicant and workspace workflows.
 
 See [MATCHING.md](MATCHING.md) for scoring details and a learning exercise.
+
+## Profile learning checkpoint
+
+User schema fields are additive, avoiding a destructive migration. Profile input is
+allowlisted and validated in services/profileService.js; routes/profileRoutes.js and
+controllers/userController.js share it. Privacy is enforced server-side, not just hidden
+with CSS. The project board loads saved preferences by default. Exercise: implement
+a privacy-aware developer directory API that selects only public fields and paginates
+without leaking emails or private profile details.
 
 ## Acceptance gates
 

@@ -44,7 +44,7 @@ The [API routes](routes/postRoutes.js) expose separate JSON endpoints for posts.
 
 ## Find teammates
 
-![Earlier collaboration-board preview with fictional teams](docs/team-board.webp)
+![Current matching board with fictional teams and an expanded fit explanation](docs/matching-preview.webp)
 
 After starting the app, open [the interactive demo](http://localhost:5000/projects/demo). Switch the skills from React and Node.js to Python and SQL to see the team order change. The sample teams are fictional.
 
@@ -52,6 +52,17 @@ For the persistent board, sign in at `/projects` and publish a brief with 1–10
 
 The board ranks up to 100 recent projects by an explainable fit score: skill coverage, optional role and weekly availability. See [the matching algorithm](docs/MATCHING.md) for exact scoring, complexity and limitations. MongoDB checks ownership, pending status and remaining capacity in one update before assigning a spot. Run `node --test tests/projects.test.js` against local MongoDB (or set TEST_MONGO_URI). The test creates and removes a uniquely named test database.
 
+
+## Developer profiles
+
+![Developer profile rendered with a fictional local account](docs/profile-preview.webp)
+
+Sign in, open your avatar (or **Menu → Profile** on mobile), and edit your profile.
+Save your skills, preferred role and weekly availability. The project board uses these
+as defaults; query filters can override them without altering the saved profile.
+The public profile URL is `/developers/:id`. Choose private visibility to hide profile
+details from other people; public authorship and project participation still show names.
+Professional links accept HTTPS only.
 
 ## Engineering notes
 

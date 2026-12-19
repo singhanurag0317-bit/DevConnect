@@ -8,13 +8,28 @@
         
         <% if (typeof user !== 'undefined' && user) { %>
             <div class="user-menu">
-                <div class="avatar avatar-sm" title="<%= user.name %>">
+                <a href="/developers/me" class="avatar avatar-sm" title="Your developer profile" aria-label="Your developer profile">
                     <%= user.name.charAt(0).toUpperCase() %>
-                </div>
+                </a>
                 <form action="/auth/logout" method="post"><button type="submit" class="btn btn-secondary btn-sm">Logout</button></form>
             </div>
         <% } else { %>
             <a href="/auth/login" class="nav-btn">Sign In</a>
         <% } %>
     </div>
+    <details class="mobile-nav">
+        <summary>Menu</summary>
+        <div class="mobile-nav-panel">
+            <% if (typeof user !== 'undefined' && user) { %>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/explore">Explore</a>
+                <a href="/post/create">Write</a>
+                <a href="/developers/me">Profile</a>
+                <form action="/auth/logout" method="post"><button type="submit">Logout</button></form>
+            <% } else { %>
+                <a href="/auth/login">Sign in</a>
+                <a href="/auth/register">Register</a>
+            <% } %>
+        </div>
+    </details>
 </nav>

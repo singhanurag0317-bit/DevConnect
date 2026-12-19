@@ -4,6 +4,8 @@ const mongoose = require('mongoose');
 const { randomUUID } = require('node:crypto');
 const app = require('../app');
 const Project = require('../models/Project');
+const User = require('../models/User');
+const Post = require('../models/Post');
 
 test('team matching, private requests and atomic last seat', async t => {
     process.env.JWT_SECRET = randomUUID();
@@ -42,6 +44,31 @@ test('team matching, private requests and atomic last seat', async t => {
     const explanation=await (await call('/projects?skills=React&role=Frontend&hours=2',a)).text();
     assert.match(explanation,/60% fit/);
     assert.match(explanation,/Skill gaps: sql/);
+    const applicantProfile = await User.findOne({email:'sam@example.test'});
+    const profileUrl='/api/users/'+applicantProfile.id;
+    const updateProfile=(cookie,body)=>fetch('http://127.0.0.1:'+server.address().port+profileUrl,{
+        method:'PUT',headers:{cookie,'content-type':'application/json'},body:JSON.stringify(body)
+    });
+    assert.equal((await updateProfile(b,{bio:'not mine'})).status,403);
+    const update=await updateProfile(a,{headline:'Frontend developer',bio:'Private profile test bio',skills:['React','REACT'],preferredRole:'Frontend',weeklyHours:2,profileVisibility:'private'});
+    assert.equal(update.status,200);
+    assert.deepEqual((await update.json()).user.skills,['react']);
+    assert.equal((await call(profileUrl,b)).status,404);
+    assert.equal((await call('/developers/'+applicantProfile.id,b)).status,404);
+    assert.equal((await call('/developers/'+applicantProfile.id,a)).status,200);
+    assert.equal((await call('/developers/me/edit',a)).status,200);
+    const note=await Post.create({title:'Synthetic note',content:'Test post',author:applicantProfile._id});
+    const postForOther=await call('/post/'+note.id,b);
+    assert.equal(postForOther.status,200);
+    assert.doesNotMatch(await postForOther.text(),/Private profile test bio/);
+    const postForOwner=await call('/post/'+note.id,a);
+    assert.equal(postForOwner.status,200);
+    assert.match(await postForOwner.text(),/Private profile test bio/);
+    const personalized=await (await call('/projects',a)).text();
+    assert.match(personalized,/60% fit/);
+    assert.match(personalized,/Skill gaps: sql/);
+    const override=await (await call('/projects?skills=SQL&role=&hours=',a)).text();
+    assert.match(override,/50% fit/);
     const join = cookie => call('/projects/' + project.id + '/join', cookie, {message: 'Private note'});
     assert.equal((await join(owner)).status, 409);
     const duplicates = await Promise.all([join(a), join(a)]);

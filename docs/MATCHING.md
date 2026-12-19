@@ -56,8 +56,8 @@ the input data. Exact role matching and numeric availability are constant-time p
 
 Projects are selected from a bounded recent set, not a global search; equal scores preserve
 the retrieved order. Skills use literal tags, not semantic aliases (JS vs JavaScript).
-No profile persistence, experience, interest, complementary skills, learned weights,
-validation dataset or developer recommendation yet. Full projects can appear in the board,
+Saved developer preferences are used as defaults; experience, interest, complementary skills, learned weights,
+validation dataset and developer recommendations remain unimplemented. Full projects can appear in the board,
 but existing join and acceptance conditions still guard vacancies. Scores do not override
 server authorization.
 

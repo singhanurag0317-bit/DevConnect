@@ -4,10 +4,10 @@ const clean = value => typeof value === 'string' ? value.trim() : '';
 const { ROLES, normalizeSkills: tags, rankProjects } = require('../services/matchingService');
 const validId = id => /^[0-9a-f]{24}$/i.test(id);
 
-function preferences(query, fallback = '') {
+function preferences(query, fallback = '', saved = {}) {
     const rawSkills = query.skills ?? fallback;
-    const role = query.role ?? '';
-    const hours = query.hours ?? '';
+    const role = query.role ?? saved.preferredRole ?? '';
+    const hours = query.hours ?? (saved.weeklyHours == null ? '' : String(saved.weeklyHours));
     if (typeof rawSkills !== 'string' || rawSkills.length > 2048 ||
         typeof role !== 'string' || (role && !ROLES.includes(role)) ||
         typeof hours !== 'string' || (hours && !/^(?:[0-9]|[1-3][0-9]|40)$/.test(hours))) return null;
@@ -37,7 +37,7 @@ router.use((req, res, next) => {
 });
 
 router.get('/', async (req, res) => {
-    const developer = preferences(req.query);
+    const developer = preferences(req.query, (req.user.skills || []).join(', '), req.user);
     if (!developer) return res.status(400).send('Check your matching preferences.');
     const mine = req.query.view === 'mine';
     const filter = mine ? { $or: [{ owner: req.user._id }, { 'requests.applicant': req.user._id }] } : {};

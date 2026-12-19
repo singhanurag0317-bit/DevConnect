@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const { ROLES } = require('../services/matchingService');
 
 const userSchema = new mongoose.Schema({
     name: {
@@ -19,10 +20,18 @@ const userSchema = new mongoose.Schema({
         required: [true, 'Password is required'],
         minlength: 6
     },
-    bio: {
-        type: String,
-        default: ''
-    }
+    bio: { type: String, default: '', maxlength: 500 },
+    headline: { type: String, default: '', maxlength: 100 },
+    skills: { type: [String], default: [], validate: values => values.length <= 30 && values.every(s => s.length <= 24) },
+    preferredRole: { type: String, default: '', enum: ['', ...ROLES] },
+    weeklyHours: { type: Number, default: null, min: 0, max: 40, validate: value => value === null || Number.isInteger(value) },
+    githubUrl: { type: String, default: '', maxlength: 300 },
+    linkedinUrl: { type: String, default: '', maxlength: 300 },
+    portfolioUrl: { type: String, default: '', maxlength: 300 },
+    education: { type: String, default: '', maxlength: 120 },
+    experience: { type: String, default: '', maxlength: 500 },
+    location: { type: String, default: '', maxlength: 100 },
+    profileVisibility: { type: String, default: 'public', enum: ['public', 'private'] }
 }, { timestamps: true });
 
 userSchema.pre('save', async function() {
