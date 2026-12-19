@@ -30,11 +30,18 @@ test('team matching, private requests and atomic last seat', async t => {
         return (await call('/auth/login', '', account)).headers.get('set-cookie').split(';')[0];
     }
     const [owner, a, b] = await Promise.all(['Mira','Sam','Jo'].map(login));
-    const data = { title: 'Build <it>', pitch: 'Testing', skills: 'React, react, SQL', slots: '1' };
+    const data = { title: 'Build <it>', pitch: 'Testing', skills: 'React, react, SQL', slots: '1', requiredRole:'Frontend', weeklyHours:'4' };
     assert.equal((await call('/projects', owner, { ...data, slots: '0' })).status, 400);
+    assert.equal((await call('/projects', owner, { ...data, weeklyHours: '4.5' })).status, 400);
+    assert.equal((await call('/projects', owner, { ...data, requiredRole: 'Not a role' })).status, 400);
     assert.equal((await call('/projects', owner, data)).status, 303);
     const project = await Project.findOne();
     assert.deepEqual([...project.skills], ['react', 'sql']);
+    assert.equal(project.requiredRole,'Frontend');
+    assert.equal(project.weeklyHours,4);
+    const explanation=await (await call('/projects?skills=React&role=Frontend&hours=2',a)).text();
+    assert.match(explanation,/60% fit/);
+    assert.match(explanation,/Skill gaps: sql/);
     const join = cookie => call('/projects/' + project.id + '/join', cookie, {message: 'Private note'});
     assert.equal((await join(owner)).status, 409);
     const duplicates = await Promise.all([join(a), join(a)]);

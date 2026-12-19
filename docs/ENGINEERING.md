@@ -53,6 +53,18 @@ seven-day validity (logout clears cookie, not already-issued tokens). Rate limit
 session revocation, full CSRF threat model, password recovery, email verification,
 OAuth and production security review remain pending.
 
+## Progress update: matching iteration
+
+- [x] Shared auth service and cookie handling; public API privacy; GitHub Actions test workflow.
+- [x] PR #3 merged after unit and real MongoDB integration CI steps succeeded ([run](https://github.com/singhanurag0317-bit/DevConnect/actions/runs/50509355704)).
+- [x] Rule-based project recommendation service with configurable skill/role/availability weights and gap explanations.
+- [x] Optional project role and weekly-commitment fields; old documents remain supported.
+- [x] Public demo and landing messaging reflect actual capabilities, without unverified testimonials.
+- [ ] Persist developer preferences in profiles; add experience, interests and complementary skills, developer discovery; validate ranking quality with labeled evaluation data.
+- [ ] Complete profile, applicant and workspace workflows.
+
+See [MATCHING.md](MATCHING.md) for scoring details and a learning exercise.
+
 ## Acceptance gates
 
 - Unit tests and HTTP regression tests on every branch.
