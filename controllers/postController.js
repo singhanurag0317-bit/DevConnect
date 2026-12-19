@@ -13,7 +13,7 @@ exports.createPost = async (req, res) => {
 
         res.status(201).json({ message: 'Post created', post });
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        res.status(500).json({ message: 'Unable to process post request' });
     }
 };
 
@@ -22,12 +22,12 @@ exports.getAllPosts = async (req, res) => {
     try {
         // populate() replaces author ID with actual user data
         const posts = await Post.find()
-            .populate('author', 'name email')
+            .populate('author', 'name')
             .sort({ createdAt: -1 }); // newest first
 
         res.status(200).json({ posts });
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        res.status(500).json({ message: 'Unable to process post request' });
     }
 };
 
@@ -35,7 +35,7 @@ exports.getAllPosts = async (req, res) => {
 exports.getPost = async (req, res) => {
     try {
         const post = await Post.findById(req.params.id)
-            .populate('author', 'name email');
+            .populate('author', 'name');
 
         if (!post) {
             return res.status(404).json({ message: 'Post not found' });
@@ -43,7 +43,7 @@ exports.getPost = async (req, res) => {
 
         res.status(200).json({ post });
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        res.status(500).json({ message: 'Unable to process post request' });
     }
 };
 
@@ -67,7 +67,7 @@ exports.updatePost = async (req, res) => {
 
         res.status(200).json({ message: 'Post updated', post });
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        res.status(500).json({ message: 'Unable to process post request' });
     }
 };
 
@@ -89,6 +89,6 @@ exports.deletePost = async (req, res) => {
 
         res.status(200).json({ message: 'Post deleted' });
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        res.status(500).json({ message: 'Unable to process post request' });
     }
 };

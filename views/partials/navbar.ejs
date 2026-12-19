@@ -11,7 +11,7 @@
                 <div class="avatar avatar-sm" title="<%= user.name %>">
                     <%= user.name.charAt(0).toUpperCase() %>
                 </div>
-                <a href="/auth/logout" class="btn btn-secondary btn-sm">Logout</a>
+                <form action="/auth/logout" method="post"><button type="submit" class="btn btn-secondary btn-sm">Logout</button></form>
             </div>
         <% } else { %>
             <a href="/auth/login" class="nav-btn">Sign In</a>

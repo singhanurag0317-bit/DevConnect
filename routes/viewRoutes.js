@@ -1,22 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Post = require('../models/Post');
-
-// Middleware to get current user from cookie (for views)
-const getCurrentUser = async (req, res, next) => {
-    try {
-        const token = req.cookies.token;
-        if (token) {
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            req.user = await User.findById(decoded.id).select('-password');
-        }
-        next();
-    } catch (err) {
-        next();
-    }
-};
+const auth = require('../services/authService');
+const { getCurrentUser } = require('../middlewares/authMiddleware');
 
 // LANDING PAGE — show to non-authenticated users, redirect authenticated ones to dashboard
 router.get('/', getCurrentUser, async (req, res) => {
@@ -43,19 +30,14 @@ router.get('/auth/login', (req, res) => {
     res.render('pages/login', { error: null });
 });
 
-router.post('/auth/login', async (req, res) => {
+router.post('/auth/login', async (req, res, next) => {
     try {
-        const { email, password } = req.body;
-        const user = await User.findOne({ email });
-        if (!user || !(await user.comparePassword(password))) {
-            return res.render('pages/login', { error: 'Invalid email or password' });
-        }
-        const jwt = require('jsonwebtoken');
-        const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
-        res.cookie('token', token, { httpOnly: true, maxAge: 7 * 24 * 60 * 60 * 1000 });
+        const user = await auth.login(req.body);
+        auth.setSession(res, user);
         res.redirect('/dashboard');
     } catch (err) {
-        res.render('pages/login', { error: err.message });
+        if (err instanceof auth.AuthError) return res.status(err.status).render('pages/login', { error: err.message });
+        next(err);
     }
 });
 
@@ -63,23 +45,19 @@ router.get('/auth/register', (req, res) => {
     res.render('pages/register', { error: null });
 });
 
-router.post('/auth/register', async (req, res) => {
+router.post('/auth/register', async (req, res, next) => {
     try {
-        const { name, email, password } = req.body;
-        const existing = await User.findOne({ email });
-        if (existing) {
-            return res.render('pages/register', { error: 'Email already registered' });
-        }
-        await User.create({ name, email, password });
+        await auth.register(req.body);
         res.redirect('/auth/login');
     } catch (err) {
-        res.render('pages/register', { error: err.message });
+        if (err instanceof auth.AuthError) return res.status(err.status).render('pages/register', { error: err.message });
+        next(err);
     }
 });
 
-router.get('/auth/logout', (req, res) => {
-    res.clearCookie('token');
-    res.redirect('/auth/login');
+router.post('/auth/logout', (req, res) => {
+    auth.clearSession(res);
+    res.redirect(303, '/auth/login');
 });
 
 router.use('/projects', getCurrentUser, require('./projects'));
@@ -114,7 +92,7 @@ router.post('/post/create', getCurrentUser, async (req, res) => {
         await Post.create({ title, content, author: req.user._id });
         res.redirect('/dashboard');
     } catch (err) {
-        res.render('pages/createPost', { error: err.message, user: req.user });
+        res.render('pages/createPost', { error: 'Unable to publish the post. Check the title and content.', user: req.user });
     }
 });
 

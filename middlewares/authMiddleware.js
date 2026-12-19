@@ -1,25 +1,29 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-const protect = async (req, res, next) => {
+async function resolveUser(req) {
+    const token = req.cookies?.token;
+    if (typeof token !== 'string') return null;
+    let decoded;
     try {
-        // Get token from cookie
-        const token = req.cookies.token;
-
-        if (!token) {
-            return res.status(401).json({ message: 'Not authorized, no token' });
-        }
-
-        // Verify the token — this throws an error if invalid or expired
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-        // Find the user and attach to request object (minus password)
-        req.user = await User.findById(decoded.id).select('-password');
-
-        next(); // token is valid — let the request continue
-    } catch (err) {
-        res.status(401).json({ message: 'Not authorized, invalid token' });
+        decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    } catch {
+        return null;
     }
+    if (typeof decoded?.id !== 'string' || !/^[a-f0-9]{24}$/i.test(decoded.id)) return null;
+    return User.findById(decoded.id).select('-password');
+}
+
+const protect = async (req, res, next) => {
+    req.user = await resolveUser(req);
+    if (!req.user) return res.status(401).json({ message: 'Not authorized' });
+    next();
+};
+
+const getCurrentUser = async (req, res, next) => {
+    req.user = await resolveUser(req);
+    next();
 };
 
 module.exports = protect;
+module.exports.getCurrentUser = getCurrentUser;

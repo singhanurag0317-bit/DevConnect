@@ -51,3 +51,13 @@ After starting the app, open [the interactive demo](http://localhost:5000/projec
 For the persistent board, sign in at `/projects` and publish a brief with 1–10 openings. Use a second test account to request a spot. The owner can accept or decline under **My projects & requests**. Only the requester and owner see a request's note.
 
 The board ranks up to 100 recent projects by the fraction of required skills matched, ignoring case and duplicates. MongoDB checks ownership, pending status and remaining capacity in one update before assigning a spot. Run `node --test tests/projects.test.js` against local MongoDB (or set TEST_MONGO_URI). The test creates and removes a uniquely named test database.
+
+
+## Engineering notes
+
+- [Technical audit and development checklist](docs/ENGINEERING.md)
+- `npm test` runs database-independent validation tests and HTTP regression tests with mocked persistence.
+- `npm run test:integration` requires a dedicated local test MongoDB instance. It creates and drops a uniquely named synthetic database; never use a production connection.
+- New registration requires at least 8 characters and at most 72 UTF-8 bytes. Existing passwords are not rewritten.
+- Public profile and post API responses omit email addresses. Logout is a POST action.
+- Set `NODE_ENV=production` and `APP_ORIGIN` (exact public HTTPS origin, no trailing slash) when deploying; cookies are Secure in production. Use a random JWT secret of at least 32 characters.
