@@ -1,6 +1,6 @@
 # DevConnect
 
-A small publishing app for developers to share engineering notes. Create a post, find it in the community feed, and use the post page to see the author and related writing.
+A developer community for recruiting teammates and sharing engineering notes. Try the [skill matching board](#find-teammates) without an account. Create a post, find it in the community feed, and use the post page to see the author and related writing.
 
 **Stack:** Node.js · Express · EJS · MongoDB · Mongoose
 
@@ -41,3 +41,13 @@ Open [localhost:5000](http://localhost:5000). The app connects to MongoDB before
 | Query posts newest-first and render the community feed | [Express view routes](routes/viewRoutes.js) and [Explore template](views/pages/explore.ejs) |
 
 The [API routes](routes/postRoutes.js) expose separate JSON endpoints for posts. This is a learning project; use synthetic data for local evaluation, not real accounts or production data.
+
+## Find teammates
+
+![Three fictional teams ranked by skill overlap](docs/team-board.webp)
+
+After starting the app, open [the interactive demo](http://localhost:5000/projects/demo). Switch the skills from React and Node.js to Python and SQL to see the team order change. The sample teams are fictional.
+
+For the persistent board, sign in at `/projects` and publish a brief with 1–10 openings. Use a second test account to request a spot. The owner can accept or decline under **My projects & requests**. Only the requester and owner see a request's note.
+
+The board ranks up to 100 recent projects by the fraction of required skills matched, ignoring case and duplicates. MongoDB checks ownership, pending status and remaining capacity in one update before assigning a spot. Run `node --test tests/projects.test.js` against local MongoDB (or set TEST_MONGO_URI). The test creates and removes a uniquely named test database.
