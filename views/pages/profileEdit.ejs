@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit profile · DevConnect</title>
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/projects.css"><link rel="stylesheet" href="/css/profile.css">
+</head><body><div class="navbar-wrapper"><%- include('../partials/navbar') %></div>
+<main class="board profile">
+<header><h1>Edit developer profile</h1><p>Save your skills, availability and role to personalize project recommendations.</p></header>
+<% if(error){%><p role="alert" class="profile-error"><%= error %></p><%}%>
+<form method="post" action="/developers/me/edit" class="profile-form">
+<article><h2>Identity</h2>
+<label>Full name<input name="name" required maxlength="80" value="<%= profile.name %>"></label>
+<label>Professional headline<input name="headline" maxlength="100" value="<%= profile.headline || '' %>" placeholder="Full stack developer"></label>
+<label>About<textarea name="bio" maxlength="500" rows="4"><%= profile.bio || '' %></textarea></label>
+<label>Education<input name="education" maxlength="120" value="<%= profile.education || '' %>"></label>
+<label>Experience<textarea name="experience" maxlength="500" rows="4"><%= profile.experience || '' %></textarea></label>
+<label>Location<input name="location" maxlength="100" value="<%= profile.location || '' %>"></label>
+</article>
+<article><h2>Collaboration preferences</h2>
+<label>Skills (up to 30, comma-separated)<input name="skills" value="<%= (profile.skills || []).join(', ') %>" placeholder="Java, React, SQL"></label>
+<label>Preferred project role<select name="preferredRole"><option value="">Any role</option><% for (const role of roles){%><option <%= profile.preferredRole === role ? 'selected' : '' %>><%= role %></option><%}%></select></label>
+<label>Available hours weekly<input name="weeklyHours" type="number" min="0" max="40" value="<%= profile.weeklyHours ?? '' %>"></label>
+<h2>Professional links</h2>
+<label>GitHub<input name="githubUrl" type="url" value="<%= profile.githubUrl || '' %>" placeholder="https://github.com/username"></label>
+<label>LinkedIn<input name="linkedinUrl" type="url" value="<%= profile.linkedinUrl || '' %>" placeholder="https://www.linkedin.com/in/username"></label>
+<label>Portfolio<input name="portfolioUrl" type="url" value="<%= profile.portfolioUrl || '' %>"></label>
+<h2>Privacy</h2>
+<label>Who can view your profile?<select name="profileVisibility"><option value="public" <%= profile.profileVisibility !== 'private' ? 'selected' : '' %>>Anyone</option><option value="private" <%= profile.profileVisibility === 'private' ? 'selected' : '' %>>Only me</option></select></label>
+<p>Private profiles hide profile details, but your name remains visible on your public posts and project participation.</p>
+</article>
+<div class="profile-actions"><button type="submit">Save profile</button><a class="btn btn-secondary" href="/developers/me">Cancel</a></div>
+</form></main></body></html>

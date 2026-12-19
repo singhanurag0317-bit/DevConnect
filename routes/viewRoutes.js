@@ -60,6 +60,8 @@ router.post('/auth/logout', (req, res) => {
     res.redirect(303, '/auth/login');
 });
 
+router.use('/developers', getCurrentUser, require('./profileRoutes'));
+
 router.use('/projects', getCurrentUser, require('./projects'));
 
 // DASHBOARD
@@ -118,7 +120,7 @@ router.post('/post/:id/like', getCurrentUser, async (req, res) => {
 // SINGLE POST
 router.get('/post/:id', getCurrentUser, async (req, res) => {
     try {
-        const post = await Post.findById(req.params.id).populate('author', 'name _id bio');
+        const post = await Post.findById(req.params.id).populate('author', 'name _id bio profileVisibility');
         if (!post) return res.redirect('/dashboard');
         // Get more posts by same author (for "More from author")
         const morePosts = await Post.find({ author: post.author._id, _id: { $ne: post._id } })

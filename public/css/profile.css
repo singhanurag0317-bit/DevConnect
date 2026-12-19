@@ -1,0 +1,14 @@
+.profile .profile-heading{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.profile .profile-avatar{display:grid;place-items:center;width:80px;height:80px;border-radius:22px;background:#c8f7e5;color:#00513d;font-size:2.2rem;font-weight:800}
+.profile .profile-heading h1{margin:0 0 8px}
+.profile header a{margin-top:16px}
+.profile .profile-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.profile h3{margin:18px 0 8px}
+.profile .profile-prose{white-space:pre-wrap}
+.profile article a:not(.btn){color:#09654f;text-decoration:underline}
+.profile .profile-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
+.profile-form label{display:block;margin:16px 0}
+.profile-form h2:not(:first-child){margin-top:24px}
+.profile-actions{display:flex;gap:12px;grid-column:1/-1}
+.profile .profile-error{margin:16px 0;color:#9b1c1c}
+@media(max-width:650px){.profile .profile-form{grid-template-columns:1fr}.profile .profile-avatar{width:64px;height:64px}}

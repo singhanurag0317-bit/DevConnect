@@ -6,6 +6,7 @@ const app = require('../app');
 const User = require('../models/User');
 const Post = require('../models/Post');
 const auth = require('../services/authService');
+const { PUBLIC_FIELDS } = require('../services/profileService');
 
 const id = '1234567890abcdef12345678';
 process.env.JWT_SECRET = 'local-test-secret-not-for-production-123456';
@@ -33,7 +34,7 @@ test('HTTP auth, cookie and public-profile regression checks (mocked persistence
     t.mock.method(User,'findOne',async filter => {query=filter; return user;});
     t.mock.method(User,'findById',() => ({select:async fields => {
         if (fields === '-password') return null; // simulate account deleted after token issuance
-        assert.equal(fields,'name bio createdAt');
+        assert.equal(fields,PUBLIC_FIELDS);
         return {_id:id,name:user.name,bio:user.bio};
     }}));
     t.mock.method(Post,'find',() => ({populate:(path,fields) => {

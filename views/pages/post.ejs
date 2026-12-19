@@ -62,7 +62,7 @@
                     </div>
                     <div>
                         <h3 style="font-size: 1.25rem; margin-bottom: 8px;">Written by <%= post.author.name %></h3>
-                        <p style="font-size: 1rem; color: var(--text-muted);"><%= post.author.bio || 'Engineer & Contributor on DevConnect.' %></p>
+                        <p style="font-size: 1rem; color: var(--text-muted);"><%= (post.author.profileVisibility !== 'private' || String(post.author._id) === String(user?._id)) && post.author.bio ? post.author.bio : 'Engineer & Contributor on DevConnect.' %></p>
                     </div>
                 </div>
 
