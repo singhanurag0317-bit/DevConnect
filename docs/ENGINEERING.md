@@ -1,0 +1,72 @@
+# DevConnect engineering checklist
+Audit date: 19 December 2026. Baseline: main at 7f2b698152c5e50e4d0a5357289cd1cbc2f365b2.
+
+## Baseline audit
+
+The text source tree, package manifest/lockfile, schemas, routes, controllers,
+middleware, EJS screens, styles and existing integration test were retrieved from
+the pinned GitHub tree. The two binary screenshots were listed but not independently
+visually inspected. PR #1 (recruiter walkthrough) and PR #2 (team board) were merged.
+
+| Area | Existing implementation | Findings / next work |
+| --- | --- | --- |
+| Architecture | CommonJS Express 5, EJS 5, Mongoose 9; server connects before listening | Small monolith; duplicated HTML/API auth + post logic. Extract services and validation before changing frameworks. |
+| Authentication | bcrypt, signed seven-day JWT in HTTP-only cookie; register/login/logout; API and view middleware | Body types unchecked; duplicate email race; deleted user could reach protected API; password limit, cookie settings, logout semantics, raw errors need improvement. OAuth, verification, recovery, rate limiting and revocation absent. |
+| Data | User (name/email/password/bio), Post (title/content/author/likes), Project (owner/title/pitch/skills/slots/embedded requests) | Public API includes email; profile skills absent. Unique email index; three project indexes. Add post indexes and bounded pagination after measuring. Embedded requests can grow and need capacity controls. |
+| Project collaboration | Authenticated board, 100 recent projects, lowercase unique skill input, fixture-only public demo, join/review | Conditional MongoDB update combines owner, pending request and remaining slots; duplicate joins blocked by conditional update. Source confirms guards, but current database concurrency test needs runtime verification. Full teams remain visible; applicant history, deadlines, roles and bookmarks are absent. |
+| Matching | Required skill overlap, stable score sort | No persisted profile, explicit skill gaps, role/availability weights; empty requirement list can yield NaN, bounded candidate set is not exhaustive recommendation search. |
+| Social | Create, list, read, update/delete JSON posts; EJS create/read/delete/likes | Unbounded feed; author email exposure; EJS edit link has no edit route; toolbar controls have no effect; likes read-modify-save race, Express 5 back redirect issue; comments, connections and personalization absent. |
+| UI | Responsive EJS styles and pages; existing demo/README screenshots | Original light design exists; copy overstates feed ranking and lists unverified testimonials. Missing responsive/accessibility re-test, dark mode and several requested pages. |
+| Testing | Node test runner project workflow test; package lock | No baseline test script or CI. npm ci succeeded locally using cached packages. No running local MongoDB (integration attempted and blocked before assertions). No dependency vulnerability scan or deployment verified here. |
+| Deployment | Local startup documented; environment example, .gitignore | No verified live URL, CI/CD, containerization, health endpoint or real-time host. |
+
+## Architecture decision
+
+Use the existing modular Express monolith and MongoDB for now. Keep server-rendered
+pages working; share pure domain services and API contracts first. Add React/TypeScript
+incrementally only where client-side state (chat, Kanban) justifies it. Do not add
+Redis/BullMQ until real measured workload or cross-instance messaging requires them.
+
+## Delivery checklist
+
+- [x] Phase 0: source and GitHub history audit (runtime database/browser/deployment checks outstanding).
+- [ ] Phase 1: shared services, input validation, central errors, consistent APIs and configuration.
+- [ ] Phase 2: secure auth, verified account lifecycle, permission-aware professional profiles.
+- [ ] Phase 3: richer project discovery and application lifecycle; preserve atomic last-seat update.
+- [ ] Phase 4: explainable, tested skill and preference matching; document complexity; no ML claims.
+- [ ] Phase 5: technical posting, Markdown, comments, connections and cursor feed.
+- [ ] Phase 6: authorised real-time messaging, notifications and reconnection.
+- [ ] Phase 7: membership-based workspace, Kanban, milestones and repository links.
+- [ ] Phase 8: indexes, query plans, concurrency, rate limits, health, reproducible benchmarks.
+- [ ] Phase 9: original polished UI, responsive accessible screens and honest demo.
+- [ ] Phase 10: CI, integration, E2E, security, accessibility and performance checks.
+- [ ] Phase 11: sustainable hosting and separate synthetic demo data, deployment verification.
+- [ ] Phase 12: README, genuine screenshots, architecture/schema/API docs, interview prep.
+
+## Foundation change (first follow-up)
+
+Shared authentication service and session middleware unify HTML/API credentials and
+token handling. Public profile/post projections omit email. State-changing requests
+reject browser cross-site metadata or mismatching Origin; logout is POST. Validation
+and safe errors are a first layer, not a complete security assurance. JWTs still have
+seven-day validity (logout clears cookie, not already-issued tokens). Rate limits,
+session revocation, full CSRF threat model, password recovery, email verification,
+OAuth and production security review remain pending.
+
+## Acceptance gates
+
+- Unit tests and HTTP regression tests on every branch.
+- Dedicated isolated MongoDB integration: duplicate requests, private applicant
+  data, owner-only decisions and two concurrent approvals for one slot.
+- No production deployment until real database E2E, permissions and security checks.
+- Keep changes reviewable and reversible; retain branch history.
+- Only report tested results and clearly distinguish synthetic demo data from real users.
+
+## Learning checkpoint
+
+Read services/authService.js -> middlewares/authMiddleware.js -> controllers/authController.js
+and routes/viewRoutes.js. Explain a login from form submission to cookie to protected
+request, why a public API uses an allowlist, how a unique index prevents simultaneous
+duplicate registrations, and why a deleted account must fail even with a valid JWT.
+Exercise: implement and test a protected endpoint that returns only the current
+user's public name and bio, rejecting a missing or expired JWT.
