@@ -6,6 +6,7 @@
     <meta name="description" content="Your DevConnect dashboard — browse and share posts with the developer community.">
     <title>Dashboard — DevConnect</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/community.css">
 </head>
 <body>
     <div class="navbar-wrapper">
@@ -70,7 +71,7 @@
                             <div class="post-card">
                                 <div class="post-meta" style="margin-bottom: 12px;">
                                     <span class="badge">Article</span>
-                                    <span style="margin-left: 12px;"><%= post.author.name %></span>
+                                    <span style="margin-left: 12px;"><%= (post.author?.name || 'Former member') %></span>
                                     <span style="opacity: 0.5;">/</span>
                                     <span><%= new Date(post.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) %></span>
                                 </div>
@@ -86,6 +87,7 @@
                             </div>
                         <% }) %>
                     <% } %>
+<% if(typeof nextCursor !== "undefined" && nextCursor) { %><a class="btn btn-outline next-page" href="/dashboard?before=<%= nextCursor %>">Older posts →</a><% } %>
                 </div>
 
             </div>

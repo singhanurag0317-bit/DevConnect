@@ -3,6 +3,7 @@
     <a href="<%= typeof user !== 'undefined' && user ? '/projects' : '/projects/demo' %>" class="nav-link">Find teammates</a>
     <div class="navbar-links">
         <a href="/explore" class="nav-link">Explore</a>
+        <a href="/developers" class="nav-link">Developers</a>
         <a href="/dashboard" class="nav-link">Dashboard</a>
         <a href="/post/create" class="nav-link">Write</a>
         
@@ -23,10 +24,12 @@
             <% if (typeof user !== 'undefined' && user) { %>
                 <a href="/dashboard">Dashboard</a>
                 <a href="/explore">Explore</a>
+                <a href="/developers">Developers</a>
                 <a href="/post/create">Write</a>
                 <a href="/developers/me">Profile</a>
                 <form action="/auth/logout" method="post"><button type="submit">Logout</button></form>
             <% } else { %>
+                <a href="/developers">Developers</a>
                 <a href="/auth/login">Sign in</a>
                 <a href="/auth/register">Register</a>
             <% } %>

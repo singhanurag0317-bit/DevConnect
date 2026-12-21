@@ -1,0 +1,33 @@
+.community{padding-top:48px;padding-bottom:90px;flex:1}
+.community .section-header{margin-bottom:24px}
+.community h1{font-size:clamp(2rem,4vw,3rem);margin-bottom:12px}
+.discovery-filter{display:flex;align-items:end;flex-wrap:wrap;gap:14px;margin:24px 0}
+.discovery-filter label{font-size:.9rem;font-weight:600;flex:1 1 170px;min-width:0}
+.discovery-filter .form-input{margin-top:6px}
+.developer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.developer-card{display:flex;flex-direction:column;gap:16px;min-width:0}
+.developer-heading{display:flex;gap:14px;align-items:center;min-width:0}
+.developer-heading .avatar{flex-shrink:0}
+.developer-card h2{font-size:1.15rem;overflow-wrap:anywhere}
+.developer-card p{color:var(--text-muted);overflow-wrap:anywhere}
+.developer-card .btn{margin-top:auto;align-self:start}
+.skills-list{display:flex;flex-wrap:wrap;gap:6px}
+.next-page{margin-top:26px}
+.markdown-body{white-space:normal;overflow-wrap:anywhere;line-height:1.7}
+.markdown-body>*{margin-bottom:1em}
+.markdown-body pre{overflow:auto;background:var(--bg-surface);padding:16px;border:1px solid var(--border-light);border-radius:8px;font-size:.9rem}
+.markdown-body pre code{white-space:pre}
+.markdown-body :not(pre)>code{background:var(--bg-surface);padding:2px 4px;border-radius:4px}
+.markdown-body ul,.markdown-body ol{padding-left:1.6em}
+.markdown-body blockquote{border-left:3px solid var(--accent-green);padding-left:1em}
+.markdown-body table{display:block;max-width:100%;overflow:auto;border-collapse:collapse}
+.markdown-body th,.markdown-body td{padding:8px;border:1px solid var(--border-light)}
+.markdown-body a{text-decoration:underline;color:#065f46}
+.discussion{border-top:1px solid var(--border-light);padding:28px 0}
+.discussion h2{margin-bottom:16px}
+.comment{padding:14px 0;border-bottom:1px solid var(--border-light);overflow-wrap:anywhere}
+.comment p{white-space:pre-wrap;margin:8px 0}
+.comment-meta{color:var(--text-muted);font-size:.85rem}
+.comment-form{display:grid;gap:8px;margin:18px 0}
+.comment-form button{justify-self:start}
+@media(max-width:650px){.community{padding-top:28px}.discovery-filter{align-items:stretch}.discovery-filter label{flex-basis:100%}.article-header h1{font-size:2rem!important}.article-byline{flex-wrap:wrap;gap:10px}.editor-actions{flex-wrap:wrap;gap:12px}}

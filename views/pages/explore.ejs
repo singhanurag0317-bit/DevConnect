@@ -6,6 +6,7 @@
     <meta name="description" content="Explore DevConnect — Discover top articles and developers.">
     <title>Explore — DevConnect</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/community.css">
 </head>
 <body>
     <div class="navbar-wrapper">
@@ -29,10 +30,10 @@
                     <% posts.forEach((post, i) => { %>
                         <div class="post-card">
                             <div class="post-meta">
-                                <div class="avatar avatar-sm" title="<%= post.author.name %>">
-                                    <%= post.author.name.charAt(0).toUpperCase() %>
+                                <div class="avatar avatar-sm" title="<%= (post.author?.name || 'Former member') %>">
+                                    <%= (post.author?.name || 'Former member').charAt(0).toUpperCase() %>
                                 </div>
-                                <span><%= post.author.name %></span>
+                                <span><%= (post.author?.name || 'Former member') %></span>
                                 <span style="opacity: 0.5;">/</span>
                                 <span><%= new Date(post.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) %></span>
                                 <span class="badge" style="margin-left: auto;">Community</span>
@@ -42,7 +43,8 @@
                             
                             <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-light); padding-top: 16px; margin-top: 16px;">
                                 <form action="/post/<%= post._id %>/like" method="POST" style="margin: 0;">
-                                    <% const hasLiked = user && post.likes && post.likes.includes(user._id); %>
+                                    <% const hasLiked = user && post.likes && post.likes.some(id => String(id) === String(user._id)); %>
+                                    <input type="hidden" name="liked" value="<%= !hasLiked %>">
                                     <button type="submit" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.85rem; border-radius: 6px;">
                                         <svg width="14" height="14" fill="<%= hasLiked ? 'var(--text-main)' : 'none' %>" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-right: 6px;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                                         <%= post.likes ? post.likes.length : 0 %>
@@ -53,6 +55,7 @@
                         </div>
                     <% }) %>
                 <% } %>
+<% if(typeof nextCursor !== "undefined" && nextCursor) { %><a class="btn btn-outline next-page" href="/explore?before=<%= nextCursor %>">Older posts →</a><% } %>
             </div>
         </div>
     </main>

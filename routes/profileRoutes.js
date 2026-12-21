@@ -3,6 +3,12 @@ const User = require('../models/User');
 const { ROLES } = require('../services/matchingService');
 const { PUBLIC_FIELDS, validId, profileUpdate, ProfileError, canViewProfile } = require('../services/profileService');
 
+router.get('/', async (req,res) => {
+    const result = await require('../services/directoryService').discover(req.query);
+    const nextHref = result.nextCursor ? '/developers?' + new URLSearchParams({...result.search, before: result.nextCursor}) : null;
+    res.render('pages/developers', {user:req.user, roles:ROLES, ...result, nextHref});
+});
+
 router.get('/me', (req,res) => req.user ? res.redirect('/developers/' + req.user._id) : res.redirect('/auth/login'));
 
 router.get('/me/edit', (req,res) => {

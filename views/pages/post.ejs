@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="<%= post.title %> — A post on DevConnect by <%= post.author.name %>">
+    <meta name="description" content="<%= post.title %> — A post on DevConnect by <%= (post.author?.name || 'Former member') %>">
     <title><%= post.title %> — DevConnect</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/community.css">
 </head>
 <body>
     <div class="navbar-wrapper">
@@ -14,17 +15,17 @@
 
     <main class="flex-1">
         <article class="container-sm" style="padding-top: 64px; padding-bottom: 120px;">
-            <a href="javascript:history.back()" class="btn btn-outline" style="margin-bottom: 40px; border-radius: 6px; padding: 6px 12px; font-size: 0.85rem;">&larr; Back to Network</a>
+            <a href="/explore" class="btn btn-outline" style="margin-bottom: 40px; border-radius: 6px; padding: 6px 12px; font-size: 0.85rem;">&larr; Back to Network</a>
 
-            <header style="margin-bottom: 48px; border-bottom: 1px solid var(--border-light); padding-bottom: 32px;">
+            <header class="article-header" style="margin-bottom: 48px; border-bottom: 1px solid var(--border-light); padding-bottom: 32px;">
                 <h1 style="font-size: 3.5rem; margin-bottom: 24px; line-height: 1.1;"><%= post.title %></h1>
                 
-                <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <div style="display: flex; align-items: center; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text-muted);">
+                <div class="article-byline" style="display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap:wrap; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text-muted);">
                         <div class="avatar avatar-sm">
-                            <%= post.author.name.charAt(0).toUpperCase() %>
+                            <%= (post.author?.name || 'Former member').charAt(0).toUpperCase() %>
                         </div>
-                        <strong style="color: var(--text-main); font-size: 1rem;"><%= post.author.name %></strong> 
+                        <strong style="color: var(--text-main); font-size: 1rem;"><%= (post.author?.name || 'Former member') %></strong>
                         <span style="opacity: 0.5;">/</span>
                         <span><%= new Date(post.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) %></span>
                         <span style="opacity: 0.5;">/</span>
@@ -32,7 +33,8 @@
                     </div>
 
                     <form action="/post/<%= post._id %>/like" method="POST" style="margin: 0;">
-                        <% const hasLiked = user && post.likes && post.likes.includes(user._id); %>
+                        <% const hasLiked = user && post.likes && post.likes.some(id => String(id) === String(user._id)); %>
+                                    <input type="hidden" name="liked" value="<%= !hasLiked %>">
                         <button type="submit" class="btn <%= hasLiked ? 'btn-primary' : 'btn-outline' %>" style="border-radius: 6px; padding: 8px 16px;">
                             <svg width="16" height="16" fill="<%= hasLiked ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-right: 6px;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                             <%= post.likes ? post.likes.length : 0 %> Approvals
@@ -41,16 +43,34 @@
                 </div>
             </header>
 
-            <div class="article-content" style="font-size: 1.25rem; line-height: 1.8; color: var(--text-main); white-space: pre-wrap; margin-bottom: 64px;">
-                <%= post.content %>
+            <div class="article-content markdown-body" style="font-size: 1.1rem; color: var(--text-main); margin-bottom: 40px;">
+                <%- renderedContent %>
             </div>
 
+            <section class="discussion" id="discussion">
+                <h2>Discussion (<%= (post.comments || []).length %>)</h2>
+                <% if(user){ %>
+                    <form class="comment-form" method="post" action="/post/<%= post._id %>/comments">
+                        <label for="comment">Add a comment</label>
+                        <textarea class="form-input" id="comment" name="content" required maxlength="1000" rows="3"></textarea>
+                        <button type="submit" class="btn btn-primary">Post comment</button>
+                    </form>
+                <% }else{ %><p><a href="/auth/login">Sign in</a> to join the discussion.</p><% } %>
+                <% (post.comments || []).forEach(comment=>{ %>
+                    <article class="comment">
+                        <strong><%= comment.author?.name || 'Former member' %></strong>
+                        <span class="comment-meta"> · <%= new Date(comment.createdAt).toLocaleDateString() %></span>
+                        <p><%= comment.content %></p>
+                        <% if(user && String(user._id)===String(comment.author?._id)){ %><form method="post" action="/post/<%= post._id %>/comments/<%= comment._id %>/delete"><button class="btn btn-outline" type="submit">Delete comment</button></form><% } %>
+                    </article>
+                <% }) %>
+            </section>
             <footer style="border-top: 1px solid var(--border-light); padding-top: 32px;">
-                <% if (user && user._id.toString() === post.author._id.toString()) { %>
+                <% if (user && user._id.toString() === String(post.author?._id)) { %>
                     <div style="display: flex; gap: 12px; margin-bottom: 40px; justify-content: flex-end;">
-                        <a href="/post/<%= post._id %>/edit" class="btn btn-secondary">Edit Document</a>
+                        <a href="/post/<%= post._id %>/edit" class="btn btn-secondary">Edit post</a>
                         <form action="/post/<%= post._id %>/delete" method="POST" style="display:inline; margin: 0;">
-                            <button type="submit" class="btn btn-danger">Purge Record</button>
+                            <button type="submit" class="btn btn-danger">Delete post</button>
                         </form>
                     </div>
                 <% } %>
@@ -58,18 +78,18 @@
                 <!-- Author Bio Box -->
                 <div class="card" style="display: flex; gap: 24px; align-items: center; margin-bottom: 40px;">
                     <div class="avatar avatar-lg" style="width: 80px; height: 80px; flex-shrink: 0; font-size: 2rem;">
-                        <%= post.author.name.charAt(0).toUpperCase() %>
+                        <%= (post.author?.name || 'Former member').charAt(0).toUpperCase() %>
                     </div>
                     <div>
-                        <h3 style="font-size: 1.25rem; margin-bottom: 8px;">Written by <%= post.author.name %></h3>
-                        <p style="font-size: 1rem; color: var(--text-muted);"><%= (post.author.profileVisibility !== 'private' || String(post.author._id) === String(user?._id)) && post.author.bio ? post.author.bio : 'Engineer & Contributor on DevConnect.' %></p>
+                        <h3 style="font-size: 1.25rem; margin-bottom: 8px;">Written by <%= (post.author?.name || 'Former member') %></h3>
+                        <p style="font-size: 1rem; color: var(--text-muted);"><%= (post.author?.profileVisibility !== 'private' || String(post.author?._id) === String(user?._id)) && post.author?.bio ? post.author?.bio : 'Engineer & Contributor on DevConnect.' %></p>
                     </div>
                 </div>
 
                 <!-- Related Posts -->
                 <% if (typeof morePosts !== 'undefined' && morePosts.length > 0) { %>
                     <div style="margin-top: 48px;">
-                        <h3 style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 24px; color: var(--text-muted);">More from <%= post.author.name %></h3>
+                        <h3 style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 24px; color: var(--text-muted);">More from <%= (post.author?.name || 'Former member') %></h3>
                         <div style="display: grid; gap: 16px;">
                             <% morePosts.forEach(mp => { %>
                                 <a href="/post/<%= mp._id %>" class="card" style="padding: 24px; text-decoration: none; color: inherit; display: block;">
