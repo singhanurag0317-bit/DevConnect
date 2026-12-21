@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your network · DevConnect</title>
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/community.css"><link rel="stylesheet" href="/css/network.css">
+</head><body><div class="navbar-wrapper"><%- include('../partials/navbar') %></div>
+<main class="container-wide community">
+  <header class="section-header network-header"><div><h1>Your network</h1><p>Connect with developers and collaborate in private conversations.</p></div><a class="btn btn-primary" href="/developers">Find developers</a></header>
+  <section class="network-summary" aria-label="Notifications"><article class="card"><strong data-pending-count><%= summary.pendingConnections %></strong><span>Incoming requests</span></article><article class="card"><strong data-unread-count><%= summary.unreadMessages %></strong><span>Unread messages</span></article></section>
+  <p>New requests and messages update your counters automatically. Refresh this list to see new connections. <a href="/network"><u>Refresh list</u></a></p>
+  <section class="network-list">
+  <% if (!connections.length) { %><article class="card"><h2>No connections yet</h2><p>Visit a public developer profile and send your first request.</p></article><% } %>
+  <% connections.forEach(c=>{const peer=otherPerson(c,user._id),incoming=String(c.recipient?._id)===String(user._id); %>
+    <article class="card connection-card">
+      <div class="developer-heading"><span class="avatar avatar-sm"><%= (peer?.name||'Former member').charAt(0).toUpperCase() %></span><div><h2><%= peer?.name||'Former member' %></h2><p><%= c.status==='accepted'?'Connected':incoming?'Incoming request':'Request sent' %></p></div></div>
+      <div class="network-actions">
+        <% if(c.status==='accepted'){ %><a class="btn btn-primary" href="/network/<%= c._id %>/messages">Messages</a><form method="post" action="/network/<%= c._id %>/action"><button class="btn btn-outline" name="action" value="remove">Remove</button></form>
+        <% }else if(incoming){ %><form method="post" action="/network/<%= c._id %>/action"><button class="btn btn-primary" name="action" value="accept">Accept</button> <button class="btn btn-outline" name="action" value="decline">Decline</button></form>
+        <% }else{ %><form method="post" action="/network/<%= c._id %>/action"><button class="btn btn-outline" name="action" value="cancel">Cancel request</button></form><% } %>
+      </div>
+    </article>
+  <% }) %>
+  </section>
+  <% if(nextCursor){ %><a class="btn btn-outline next-page" href="/network?before=<%= nextCursor %>">More connections →</a><% } %>
+</main><%- include('../partials/footer') %></body></html>

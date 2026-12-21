@@ -33,6 +33,8 @@ router.get('/:id', async (req,res) => {
     if (!validId(req.params.id)) return res.sendStatus(404);
     const profile=await User.findById(req.params.id).select(PUBLIC_FIELDS);
     if (!canViewProfile(profile,req.user)) return res.sendStatus(404);
-    res.render('pages/profile',{user:req.user,profile,own:String(profile._id)===String(req.user?._id)});
+    const own=String(profile._id)===String(req.user?._id);
+    const connection=req.user&&!own ? await require('../services/networkService').relation(req.user._id,profile._id) : null;
+    res.render('pages/profile',{user:req.user,profile,own,connection});
 });
 module.exports = router;

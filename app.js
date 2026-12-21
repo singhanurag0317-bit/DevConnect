@@ -36,6 +36,9 @@ app.set('views', './views');
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/posts', require('./routes/postRoutes'));
+const network = require('./routes/network');
+app.use('/api/network', network.api);
+app.use('/network', network.router);
 
 // View Routes (EJS pages)
 app.use('/', require('./routes/viewRoutes'));

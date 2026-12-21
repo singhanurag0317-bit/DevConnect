@@ -1,0 +1,19 @@
+.network-header,.connection-card{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.network-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:24px}
+.network-summary article{display:grid;gap:6px}
+.network-summary strong{font-size:2rem;color:#065f46}
+.network-summary span,.connection-card p{color:var(--text-muted)}
+.network-list{display:grid;gap:12px;margin-top:20px}
+.connection-card h2{font-size:1.1rem;overflow-wrap:anywhere}
+.network-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[data-network-badge]{margin-left:3px;padding:2px 6px;border-radius:12px;background:#065f46;color:white;font-size:.7rem}
+.conversation{display:grid;gap:16px}
+.message-list{display:flex;flex-direction:column;gap:12px;min-height:200px;max-height:480px;overflow:auto;padding:4px;overscroll-behavior:contain}
+.message{align-self:flex-start;max-width:85%;background:var(--bg-surface);border:1px solid var(--border-light);padding:12px 15px;border-radius:14px;overflow-wrap:anywhere}
+.message.own{align-self:flex-end;background:#e4f5ec;border-color:#b9e4ce}
+.message p{white-space:pre-wrap;margin-bottom:6px}
+.message small{font-size:.75rem;color:var(--text-muted)}
+.message-composer{display:grid;gap:8px}
+.message-composer button{justify-self:end}
+.message-composer p{color:var(--text-muted);font-size:.85rem}
+@media(max-width:650px){.network-summary{gap:8px}.network-summary article{padding:14px}.message{max-width:92%}.network-header{align-items:start}}
