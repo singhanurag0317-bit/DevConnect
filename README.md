@@ -118,3 +118,17 @@ in-process event hub is bounded and supports immediate refresh on one instance;
 cross-instance delivery uses the periodic reconciliation, not a shared push bus.
 Messages are plain text, paginated by ObjectId, with read receipts; no push/email
 delivery or end-to-end encryption is claimed.
+
+
+## Project workspaces
+
+A project owner or an accepted applicant can open the workspace from **My projects
+& requests**. Pending or declined applicants cannot read or change its contents.
+Add tasks and milestones with an optional date or assignee; move them through
+To do, In progress and Done. The owner can update GitHub repository links,
+reassign or delete tasks, and pause/reopen recruitment. An applicant can withdraw
+a pending request. The Network badge includes pending project reviews and unseen
+application decisions. Mark decisions seen from My projects & requests.
+The board uses a bounded embedded task array with conditional membership checks;
+at high scale, migrate tasks into their own collection. Repository links only
+point to GitHub; the application does not fetch repository data or credentials.

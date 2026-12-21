@@ -9,11 +9,12 @@
     async function updateSummary() {
         const response=await fetch('/api/network/summary',{cache:'no-store'});
         if(!response.ok)return;
-        const {pendingConnections,unreadMessages}=await response.json();
-        const total=pendingConnections+unreadMessages;
+        const {pendingConnections,unreadMessages,projectNotices=0}=await response.json();
+        const total=pendingConnections+unreadMessages+projectNotices;
         document.querySelectorAll('[data-network-badge]').forEach(el=>{el.textContent=total>99?'99+':String(total);el.hidden=!total});
         document.querySelectorAll('[data-pending-count]').forEach(el=>el.textContent=pendingConnections);
         document.querySelectorAll('[data-unread-count]').forEach(el=>el.textContent=unreadMessages);
+        document.querySelectorAll('[data-project-count]').forEach(el=>el.textContent=projectNotices);
     }
     async function updateMessages(){
         if(!endpoint||history)return;

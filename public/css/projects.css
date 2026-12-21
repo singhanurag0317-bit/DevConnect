@@ -33,3 +33,6 @@
 .board .fit p{margin:8px 0;font-size:.85rem}
 @media(max-width:780px){.board .match{grid-template-columns:1fr 1fr}.board .match label:first-of-type{grid-column:span 2}.board .match button{grid-column:span 2}}
 @media(max-width:420px){.board .match{grid-template-columns:1fr}.board .match label:first-of-type,.board .match button{grid-column:auto}}
+
+.board input[type=checkbox]{width:auto;display:inline-block;margin:0 6px 0 0;accent-color:#065f46}
+.board .match{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}

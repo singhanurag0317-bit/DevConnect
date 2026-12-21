@@ -1,0 +1,30 @@
+.workspace-header{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin:24px 0}
+.workspace-header p{color:var(--text-muted);overflow-wrap:anywhere}
+.workspace-header .card{display:grid;gap:10px}
+.workspace-header .card h2{font-size:1.1rem}
+.workspace-header form{display:grid;gap:10px;font-size:.9rem}
+.team-members{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.workspace-progress{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:18px}
+.workspace-progress h2{font-size:1.1rem}
+.workspace-progress progress{width:min(50%,350px);accent-color:#065f46}
+.new-task{margin-bottom:24px}
+.new-task summary{font-weight:700;cursor:pointer}
+.task-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.task-form label,.task-action label{font-size:.85rem;font-weight:600;display:grid;gap:6px}
+.task-description{grid-column:1/-1}
+.task-form button{justify-self:start}
+.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kanban-column{background:var(--bg-surface);border:1px solid var(--border-light);border-radius:14px;padding:14px;min-width:0}
+.kanban-column header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.kanban-column h2{font-size:1.1rem}
+.kanban-empty{color:var(--text-muted);font-size:.9rem}
+.task-card{display:grid;gap:10px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
+.task-card h3{font-size:1rem}.task-card p{white-space:pre-wrap;font-size:.9rem}
+.task-kind{color:#065f46;font-size:.8rem;font-weight:700}
+.task-meta{color:var(--text-muted)}
+.task-action{display:flex;align-items:end;gap:6px;flex-wrap:wrap}
+.task-action label{flex:1 1 135px}
+.task-action button,.task-card .btn-outline{padding:8px 12px;font-size:.8rem}
+.task-action select{padding:8px;font-size:.85rem}
+@media(max-width:860px){.kanban{grid-template-columns:1fr}.workspace-header{grid-template-columns:1fr}}
+@media(max-width:550px){.task-form{grid-template-columns:1fr}.workspace-progress{flex-wrap:wrap}.workspace-progress progress{width:100%}}

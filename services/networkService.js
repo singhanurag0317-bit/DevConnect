@@ -1,6 +1,7 @@
 const Connection = require('../models/Connection');
 const Message = require('../models/Message');
 const User = require('../models/User');
+const Project = require('../models/Project');
 const { validId } = require('./profileService');
 const { InputError, pageOptions, page } = require('./pagination');
 const { live } = require('./liveEvents');
@@ -86,14 +87,23 @@ async function inbox(user) {
     // Active conversations only. A connection removal immediately hides its unread messages.
     // Use aggregation rather than loading all connection IDs into a JavaScript array.
     const objectId = new (require('mongoose').Types.ObjectId)(String(user));
-    const [pending, unread] = await Promise.all([
+    const [pending, unread, projectNotices] = await Promise.all([
         Connection.countDocuments({recipient:user,status:'pending'}),
         Message.aggregate([
             {$match:{recipient:objectId,readAt:null}},
             {$lookup:{from:Connection.collection.name,localField:'connection',foreignField:'_id',as:'pair'}},
             {$match:{'pair.status':'accepted'}},{$count:'total'}
+        ]),
+        Project.aggregate([
+            {$match:{$or:[{owner:objectId},{'requests.applicant':objectId}]}},
+            {$unwind:'$requests'},
+            {$match:{$or:[
+                {owner:objectId,'requests.status':'pending'},
+                {'requests.applicant':objectId,'requests.status':{$in:['accepted','declined']},'requests.reviewedAt':{$exists:true},'requests.seenAt':null}
+            ]}},
+            {$count:'total'}
         ])
     ]);
-    return {pendingConnections:pending,unreadMessages:unread[0]?.total||0};
+    return {pendingConnections:pending,unreadMessages:unread[0]?.total||0,projectNotices:projectNotices[0]?.total||0};
 }
 module.exports = {pairKey,participant,otherPerson,messageInput,relation,requestConnection,act,listConnections,acceptedConnection,listMessages,send,markRead,inbox};

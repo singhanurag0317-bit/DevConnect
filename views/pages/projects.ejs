@@ -31,14 +31,14 @@
     <label>Your skills<input name="skills" value="<%= developer.skills.join(', ') %>" placeholder="React, Python, Git"></label>
     <label>Preferred role<select name="role"><option value="">Any role</option><% for (const role of roles) { %><option <%= developer.role === role ? 'selected' : '' %>><%= role %></option><% } %></select></label>
     <label>Available hours weekly<input name="hours" type="number" min="0" max="40" value="<%= developer.weeklyHours ?? '' %>" placeholder="Optional"></label>
-    <button>Find matches</button>
+    <% if(!demo){ %><label>Search projects<input name="q" value="<%= typeof q!=='undefined'?q:'' %>" maxlength="80" placeholder="Name or description"></label><label><input type="checkbox" name="open" value="1" <%= typeof open!=='undefined'&&open==='1'?'checked':'' %>> Open projects only</label><% } %><button>Find matches</button>
   </form>
   <p><%= demo ? 'Sample teams' : 'Latest 100 projects in this view' %> · <%= developer.skills.length || developer.role || developer.weeklyHours !== null ? 'Ranked by explainable fit' : 'Default order' %></p>
   <section>
   <% if (!cards.length) { %><p>No projects here yet. Publish a project or explore other teams.</p><% } %>
   <% for (const p of cards) { %>
     <article>
-      <small><%= p.slots ? p.slots + ' OPEN' : 'FULL' %> · <%= p.owner ? 'YOUR PROJECT' : p.creator %></small>
+      <small><%= p.recruitingOpen===false?'CLOSED':p.slots ? p.slots + ' OPEN' : 'FULL' %> · <%= p.owner ? 'YOUR PROJECT' : p.creator %></small>
       <h2><%= p.title %></h2><p><%= p.pitch %></p>
       <% if (p.requiredRole || p.weeklyHours) { %><p><%= p.requiredRole || 'Any role' %><%= p.weeklyHours ? ' · ' + p.weeklyHours + ' hrs/week' : '' %></p><% } %>
       <div class="stack"><% for (const tag of p.match.required) { %><span class="<%= p.matches.includes(tag) ? 'hit' : '' %>"><%= tag %></span><% } %></div>
@@ -60,6 +60,8 @@
       <% if (demo) { %>
         <small>PREVIEW ONLY</small>
       <% } else if (p.owner) { %>
+        <a class="btn btn-primary" href="/projects/<%= p._id %>/workspace">Open workspace</a>
+        <form method="post" action="/projects/<%= p._id %>/recruitment"><button name="open" value="<%= p.recruitingOpen===false?'true':'false' %>"><%= p.recruitingOpen===false?'Reopen recruitment':'Close recruitment' %></button></form>
         <strong>Requests (<%= p.requests.length %>)</strong>
         <% for (const r of p.requests) { %>
           <div class="request"><b><%= r.applicant?.name || 'Former member' %></b> · <%= r.status %><p><%= r.message %></p>
@@ -72,7 +74,10 @@
         <% } %>
       <% } else if (p.requests.length) { %>
         <strong>Your request · <%= p.requests[0].status === 'pending' && !p.slots ? 'team full' : p.requests[0].status %></strong>
-      <% } else if (p.slots) { %>
+              <% if(p.requests[0].status==='accepted'){ %><a class="btn btn-primary" href="/projects/<%= p._id %>/workspace">Open workspace</a><% } %>
+        <% if(p.requests[0].status==='pending'){ %><form method="post" action="/projects/<%= p._id %>/withdraw"><button>Withdraw request</button></form><% } %>
+        <% if(p.requests[0].reviewedAt&&!p.requests[0].seenAt){ %><form method="post" action="/projects/<%= p._id %>/seen"><button>Mark decision seen</button></form><% } %>
+      <% } else if (p.slots && p.recruitingOpen!==false) { %>
         <form method="post" action="/projects/<%= p._id %>/join">
           <label>What can you contribute?<input name="message" required maxlength="200" placeholder="I can build the search API"></label>
           <button>Request to join</button>
