@@ -37,11 +37,11 @@ Redis/BullMQ until real measured workload or cross-instance messaging requires t
 - [x] Phase 5: technical posting, Markdown, comments, connections and cursor feed.
 - [x] Phase 6: authorised real-time messaging, notifications and reconnection.
 - [x] Phase 7: membership-based workspace, Kanban, milestones and repository links.
-- [ ] Phase 8: indexes, query plans, concurrency, rate limits, health, reproducible benchmarks.
+- [ ] Phase 8: indexes, query plans, concurrency, rate limits, health, reproducible benchmarks (production load checks pending).
 - [ ] Phase 9: responsive original UI, theme and fixture browser checks (complete CI gate required).
 - [ ] Phase 10: CI, integration, E2E, security, accessibility and performance checks.
 - [ ] Phase 11: sustainable hosting and separate synthetic demo data, deployment verification.
-- [ ] Phase 12: README, genuine screenshots, architecture/schema/API docs, interview prep.
+- [ ] Phase 12: README, architecture/schema/API docs, interview prep; refresh preview screenshots after deployment.
 
 ## Foundation change (first follow-up)
 
@@ -183,3 +183,5 @@ Dependency audit identified six production dependency advisories. A non-force np
 - Explain the difference between a signed cookie and an actively revocable session.
 - Discuss the bounded arrays, keyset pagination and indexes; explain the migration
   path if usage exceeds the current caps.
+
+Exact skill and role directory filters now have compound cursor-order indexes. The separate isolated MongoDB performance test seeds 2,500 synthetic records per collection and checks bounded index/document examination for feed, author, conversation and exact directory lookups; it deliberately does not enforce timing thresholds or model real service traffic.
