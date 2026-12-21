@@ -132,3 +132,20 @@ application decisions. Mark decisions seen from My projects & requests.
 The board uses a bounded embedded task array with conditional membership checks;
 at high scale, migrate tasks into their own collection. Repository links only
 point to GitHub; the application does not fetch repository data or credentials.
+
+
+## Account security
+
+Session cookies now require a corresponding unexpired server-side session;
+logout revokes that session. Changing or resetting a password invalidates all
+previous sessions. Users with older JWT-only cookies must sign in again.
+Account settings contains email ownership verification and password change.
+Password recovery is available from sign in when SMTP is configured. Set
+SMTP_HOST, SMTP_PORT (465 or 587), SMTP_USER, SMTP_PASS and MAIL_FROM through your
+host's secret manager, and APP_ORIGIN to the exact application origin. Never
+commit credentials. The application can run without email delivery; enable
+REQUIRE_EMAIL_VERIFICATION=true only after successfully testing mail delivery.
+
+## Deployment
+
+See [Deployment and operations](docs/DEPLOYMENT.md) for Docker Compose, Render, MongoDB Atlas and transactional email setup. Use `npm run smoke` to check a local or hosted application. No live URL is claimed until an actual hosted instance has passed verification.

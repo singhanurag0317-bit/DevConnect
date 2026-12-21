@@ -133,3 +133,22 @@ Dependency audit identified six production dependency advisories. A non-force np
 - Limitations: no shared event broker, no multi-instance instant delivery, no e-mail
   or mobile push, no external GitHub API synchronization, and no drag-and-drop.
   Project matching still uses the latest 100 candidates (optionally filtered).
+
+
+## Account security and delivery preparation
+
+- Signed cookies now refer to an opaque, hashed server-side session with a TTL.
+  Logout revokes the current session and password changes/reset advance an auth
+  version so all previously issued sessions fail. Legacy JWT-only cookies must
+  sign in again. A bounded session-history cleanup and TTL index reduce stale data.
+- Email possession verification and password reset tokens are random, stored only
+  as hashes, have expiry times, and are consumed atomically. GET confirmation
+  pages do not consume links. SMTP is explicitly optional until a real sender
+  is configured. Enable REQUIRE_EMAIL_VERIFICATION only after testing delivery.
+- Verification confirms email ownership only; it is not identity verification.
+  The password reset response is generic, though synchronous SMTP latency can
+  still reveal differences. Production at scale should use a durable email
+  outbox, stronger abuse controls and independent security review.
+- Content Security Policy forbids inline scripts and cross-origin connections;
+  inline styles and Google Fonts remain allowed for the existing interface.
+  Index readiness and graceful shutdown are checked on startup.

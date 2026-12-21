@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Account settings · DevConnect</title><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/community.css"></head>
+<body><div class="navbar-wrapper"><%- include('../partials/navbar') %></div><main class="container-sm community">
+<header class="section-header"><h1>Account settings</h1><p>Manage your sign-in and email address.</p></header>
+<% if(notice){ %><div class="card" role="status"><%= notice %></div><% } %>
+<section class="card" style="margin-bottom:16px"><h2>Email address</h2><p><%= user.email %></p><p style="margin:12px 0"><%= user.emailVerifiedAt?'Verified':'Not verified' %></p>
+<% if(!user.emailVerifiedAt){ %><% if(mailConfigured){ %><form method="post" action="/account/verify/send"><button class="btn btn-primary">Send verification email</button></form><% }else{ %><p>Email delivery is not configured yet.</p><% } %><% } %></section>
+<section class="card"><h2>Change password</h2><p>Changing your password signs out all existing sessions.</p><form method="post" action="/account/password" style="display:grid;gap:12px;margin-top:16px">
+<label>Current password<input class="form-input" name="current" type="password" autocomplete="current-password" required></label>
+<label>New password<input class="form-input" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+<button class="btn btn-primary" type="submit">Change password</button></form></section>
+</main><%- include('../partials/footer') %></body></html>

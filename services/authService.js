@@ -1,5 +1,7 @@
 const User = require('../models/User');
-const generateToken = require('../utils/generateToken');
+const sessions = require('./sessionService');
+const bcrypt = require('bcryptjs');
+const dummyHash = bcrypt.hashSync('not-a-user-password',10);
 
 class AuthError extends Error {
     constructor(status, message) {
@@ -36,7 +38,8 @@ async function register(body) {
 async function login(body) {
     const { email, password } = credentials(body);
     const user = await User.findOne({ email });
-    if (!user || !(await user.comparePassword(password))) {
+    const match = user ? await user.comparePassword(password) : await bcrypt.compare(password,dummyHash);
+    if (!user || !match) {
         throw new AuthError(401, 'Invalid email or password.');
     }
     return user;
@@ -46,16 +49,17 @@ function cookieOptions() {
     return { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' };
 }
 
-function setSession(res, user) {
-    res.cookie('token', generateToken(user._id), { ...cookieOptions(), maxAge: 7 * 24 * 60 * 60 * 1000 });
+async function setSession(res, user) {
+    res.cookie('token', await sessions.issue(user), { ...cookieOptions(), maxAge: sessions.LIFE });
 }
 
-function clearSession(res) {
+async function clearSession(req,res) {
     res.clearCookie('token', cookieOptions());
+    await sessions.revoke(req.cookies?.token);
 }
 
 function selfView(user) {
-    return { id: user._id, name: user.name, email: user.email };
+    return { id: user._id, name: user.name, email: user.email, emailVerified: !!user.emailVerifiedAt };
 }
 
 module.exports = { AuthError, credentials, register, login, setSession, clearSession, selfView };

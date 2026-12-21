@@ -1,0 +1,47 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const mongoose=require('mongoose');
+const {once}=require('node:events'),{randomUUID}=require('node:crypto');
+const app=require('../app'),User=require('../models/User'),Session=require('../models/Session');
+const mail=require('../services/mailService');
+test('logout revokes copied token; verified resets are one-use; password changes invalidate all sessions',async t=>{
+    process.env.JWT_SECRET=randomUUID();process.env.REQUIRE_EMAIL_VERIFICATION='true';
+    await mongoose.connect(process.env.TEST_MONGO_URI||'mongodb://127.0.0.1:27017',{dbName:'devconnect_account_'+randomUUID(),serverSelectionTimeoutMS:4000});
+    t.after(async()=>{await mongoose.connection.dropDatabase();await mongoose.disconnect()});
+    await Promise.all([User.init(),Session.init()]);
+    const server=app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(r=>server.close(r)));
+    const base='http://127.0.0.1:'+server.address().port;
+    const call=(path,cookie='',method='GET',body)=>fetch(base+path,{method,redirect:'manual',headers:{cookie,...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+    const email='synthetic@example.test',password='long-test-password';
+    await User.create({name:'Account Test',email,password});
+    async function login(pass=password){const r=await call('/api/auth/login','','POST',{email,password:pass});assert.equal(r.status,200);return r.headers.get('set-cookie').split(';')[0]}
+    const first=await login(),second=await login();assert.notEqual(first,second);
+    assert.equal((await call('/api/posts',first,'POST',{title:'blocked',content:'unverified'})).status,403);
+    assert.equal((await call('/api/auth/logout',first,'POST',{})).status,200);
+    assert.equal((await call('/api/network/summary',first)).status,401);
+    assert.equal((await call('/api/network/summary',second)).status,200);
+    const sent=[];t.mock.method(mail,'configured',()=>true);t.mock.method(mail,'origin',()=>base);t.mock.method(mail,'deliver',async message=>sent.push(message));
+    assert.equal((await call('/account/verify/send',second,'POST',{})).status,200);
+    assert.equal(sent.length,1);
+    const verifyToken=sent[0].text.match(/token=([a-f0-9]{64})/)[1];
+    assert.equal((await call('/account/verify?token='+verifyToken)).status,200);
+    assert.equal((await call('/api/posts',second,'POST',{title:'still blocked',content:'GET does not verify'})).status,403);
+    assert.equal((await call('/account/verify','','POST',{token:verifyToken})).status,200);
+    assert.equal((await call('/account/verify','','POST',{token:verifyToken})).status,400);
+    assert.equal((await call('/api/posts',second,'POST',{title:'verified',content:'write'})).status,201);
+    // Recover via the service, so the HTTP email/IP quota remains intact in this test.
+    const accounts=require('../services/accountService');
+    await accounts.requestReset(email);
+    const token=sent[1].text.match(/token=([a-f0-9]{64})/)[1];
+    const dbUser=await User.findOne({email}).select('+resetTokenHash');
+    assert.notEqual(dbUser.resetTokenHash,token);assert.equal(dbUser.resetTokenHash.length,64);
+    await accounts.resetPassword(token,'new-test-password');
+    await assert.rejects(accounts.resetPassword(token,'another-password'),{status:400});
+    assert.equal((await call('/api/network/summary',second)).status,401);
+    assert.equal((await call('/api/auth/login','','POST',{email,password})).status,401);
+    const fresh=await login('new-test-password'),other=await login('new-test-password');
+    assert.equal((await call('/account/password',fresh,'POST',{current:'new-test-password',password:'changed-password'})).status,200);
+    assert.equal((await call('/api/network/summary',fresh)).status,401);
+    assert.equal((await call('/api/network/summary',other)).status,401);
+    const active=await login('changed-password');assert.equal((await call('/api/network/summary',active)).status,200);
+});

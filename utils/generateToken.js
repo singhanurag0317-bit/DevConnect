@@ -1,11 +1,7 @@
-const jwt = require('jsonwebtoken');
-
-const generateToken = (userId) => {
-    return jwt.sign(
-        { id: userId },                          // payload — what we store inside the token
-        process.env.JWT_SECRET,                  // secret key — used to sign it
-        { expiresIn: '7d', algorithm: 'HS256' }                      // token expires in 7 days
-    );
+const jwt=require('jsonwebtoken');
+// A signed cookie is valid only when its opaque session identifier also
+// resolves to an unexpired, non-revoked session in the database.
+module.exports=(userId,sid)=>{
+    if(typeof sid!=='string'||!/^[a-f0-9]{64}$/.test(sid))throw Error('Session identifier required.');
+    return jwt.sign({id:String(userId),sid},process.env.JWT_SECRET,{expiresIn:'7d',algorithm:'HS256'});
 };
-
-module.exports = generateToken;

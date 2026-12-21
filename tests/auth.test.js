@@ -6,6 +6,7 @@ const app = require('../app');
 const User = require('../models/User');
 const Post = require('../models/Post');
 const auth = require('../services/authService');
+const Session = require('../models/Session');
 const { PUBLIC_FIELDS } = require('../services/profileService');
 
 const id = '1234567890abcdef12345678';
@@ -31,6 +32,11 @@ test('HTTP auth, cookie and public-profile regression checks (mocked persistence
     const user = {_id:id,name:'Alex',email:'alex@example.test',password:'private-hash',bio:'Developer',
         comparePassword: async candidate => candidate === 'password9'};
     let query;
+    t.mock.method(Session,'create',async data=>data);
+    const chain={sort:()=>chain,skip:()=>chain,limit:()=>chain,select:()=>chain,lean:async()=>[]};
+    t.mock.method(Session,'find',()=>chain);
+    t.mock.method(Session,'findOne',()=>({select:()=>({lean:async()=>({version:0})})}));
+    t.mock.method(Session,'deleteOne',async()=>({deletedCount:1}));
     t.mock.method(User,'findOne',async filter => {query=filter; return user;});
     t.mock.method(User,'findById',() => ({select:async fields => {
         if (fields === '-password') return null; // simulate account deleted after token issuance
@@ -67,7 +73,7 @@ test('HTTP auth, cookie and public-profile regression checks (mocked persistence
     assert.match(response.headers.get('set-cookie'),/token=;/);
     response=await send('/auth/logout');
     assert.equal(response.headers.get('set-cookie'),null);
-    const token=jwt.sign({id},process.env.JWT_SECRET,{algorithm:'HS256'});
+    const token=jwt.sign({id,sid:'a'.repeat(64)},process.env.JWT_SECRET,{algorithm:'HS256'});
     response=await send('/api/posts','POST',{title:'test',content:'hidden'},{cookie:'token='+token});
     assert.equal(response.status,401);
     response=await send('/api/users/'+id);
