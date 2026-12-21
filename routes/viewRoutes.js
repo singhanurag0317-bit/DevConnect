@@ -3,6 +3,9 @@ const router = express.Router();
 const User = require('../models/User');
 const Post = require('../models/Post');
 const auth = require('../services/authService');
+const postsService = require('../services/postService');
+const { InputError } = require('../services/pagination');
+const markdown = require('../services/markdownService');
 const { getCurrentUser } = require('../middlewares/authMiddleware');
 
 // LANDING PAGE — show to non-authenticated users, redirect authenticated ones to dashboard
@@ -67,78 +70,70 @@ router.use('/projects', getCurrentUser, require('./projects'));
 // DASHBOARD
 router.get('/dashboard', getCurrentUser, async (req, res) => {
     if (!req.user) return res.redirect('/auth/login');
-    const posts = await Post.find().populate('author', 'name').sort({ createdAt: -1 });
+    const { posts, nextCursor } = await postsService.listPosts(req.query);
     const totalUsers = await User.countDocuments();
     const userPostCount = await Post.countDocuments({ author: req.user._id });
-    res.render('pages/dashboard', { user: req.user, posts, totalUsers, userPostCount });
+    res.render('pages/dashboard', { user: req.user, posts, nextCursor, totalUsers, userPostCount });
 });
 
 // EXPLORE — public feed, requires login
 router.get('/explore', getCurrentUser, async (req, res) => {
     if (!req.user) return res.redirect('/auth/login');
-    const posts = await Post.find().populate('author', 'name').sort({ createdAt: -1 });
+    const { posts, nextCursor } = await postsService.listPosts(req.query);
     const totalUsers = await User.countDocuments();
-    res.render('pages/explore', { user: req.user, posts, totalUsers });
+    res.render('pages/explore', { user: req.user, posts, nextCursor, totalUsers });
 });
 
-// CREATE POST
-router.get('/post/create', getCurrentUser, (req, res) => {
-    if (!req.user) return res.redirect('/auth/login');
-    res.render('pages/createPost', { error: null, user: req.user });
-});
-
-router.post('/post/create', getCurrentUser, async (req, res) => {
-    if (!req.user) return res.redirect('/auth/login');
+// Editor and detail routes share the same input validation and ownership checks as the API.
+const requireLogin = (req,res,next) => req.user ? next() : res.redirect('/auth/login');
+const editor = (res,req,post,error = null,status = 200) => res.status(status).render('pages/createPost', {user:req.user,post,error});
+router.get('/post/create', getCurrentUser, requireLogin, (req,res) => editor(res,req,null));
+router.post('/post/create', getCurrentUser, requireLogin, async (req,res) => {
     try {
-        const { title, content } = req.body;
-        await Post.create({ title, content, author: req.user._id });
-        res.redirect('/dashboard');
+        const post = await postsService.createPost(req.body,req.user._id);
+        res.redirect(303,'/post/'+post._id);
     } catch (err) {
-        res.render('pages/createPost', { error: 'Unable to publish the post. Check the title and content.', user: req.user });
+        if (!(err instanceof InputError)) throw err;
+        editor(res,req,{title:typeof req.body?.title==='string'?req.body.title:'',content:typeof req.body?.content==='string'?req.body.content:''},err.message,err.status);
     }
 });
-
-// LIKE / UNLIKE POST (AJAX or form)
-router.post('/post/:id/like', getCurrentUser, async (req, res) => {
-    if (!req.user) return res.redirect('/auth/login');
+router.get('/post/:id/edit',getCurrentUser,requireLogin,async (req,res) => {
+    editor(res,req,await postsService.ownedPost(req.params.id,req.user._id));
+});
+router.post('/post/:id/edit',getCurrentUser,requireLogin,async (req,res) => {
     try {
-        const post = await Post.findById(req.params.id);
-        if (!post) return res.redirect('/dashboard');
-        const idx = post.likes.indexOf(req.user._id);
-        if (idx === -1) {
-            post.likes.push(req.user._id);
-        } else {
-            post.likes.splice(idx, 1);
-        }
-        await post.save();
-        res.redirect('back');
+        await postsService.updatePost(req.params.id,req.user._id,req.body);
+        res.redirect(303,'/post/'+req.params.id);
     } catch (err) {
-        res.redirect('/dashboard');
+        if (!(err instanceof InputError) || err.status!==400) throw err;
+        const old = await postsService.ownedPost(req.params.id,req.user._id);
+        editor(res,req,{_id:old._id,title:typeof req.body?.title==='string'?req.body.title:'',content:typeof req.body?.content==='string'?req.body.content:''},err.message,400);
     }
 });
-
-// SINGLE POST
-router.get('/post/:id', getCurrentUser, async (req, res) => {
-    try {
-        const post = await Post.findById(req.params.id).populate('author', 'name _id bio profileVisibility');
-        if (!post) return res.redirect('/dashboard');
-        // Get more posts by same author (for "More from author")
-        const morePosts = await Post.find({ author: post.author._id, _id: { $ne: post._id } })
-            .sort({ createdAt: -1 }).limit(3).select('title createdAt');
-        res.render('pages/post', { post, user: req.user || null, morePosts });
-    } catch (err) {
-        res.redirect('/dashboard');
-    }
+router.post('/post/:id/like',getCurrentUser,requireLogin,async (req,res) => {
+    if (!['true','false'].includes(req.body?.liked)) throw new InputError('Choose like or unlike.');
+    await postsService.setLike(req.params.id,req.user._id,req.body.liked==='true');
+    res.redirect(303,'/post/'+req.params.id);
 });
-
-// DELETE POST
-router.post('/post/:id/delete', getCurrentUser, async (req, res) => {
-    if (!req.user) return res.redirect('/auth/login');
-    const post = await Post.findById(req.params.id);
-    if (post && post.author.toString() === req.user._id.toString()) {
-        await post.deleteOne();
-    }
-    res.redirect('/dashboard');
+router.get('/post/:id',getCurrentUser,async (req,res) => {
+    const post = await Post.findById(postsService.checkId(req.params.id))
+        .populate('author','name _id bio profileVisibility').populate('comments.author','name');
+    if (!post) return res.sendStatus(404);
+    const morePosts = post.author ? await Post.find({ author:post.author._id,_id:{$ne:post._id} })
+        .sort({_id:-1}).limit(3).select('title createdAt') : [];
+    res.render('pages/post',{post,user:req.user||null,morePosts,renderedContent:markdown(post.content)});
+});
+router.post('/post/:id/comments',getCurrentUser,requireLogin,async (req,res) => {
+    await postsService.addComment(req.params.id,req.user._id,req.body);
+    res.redirect(303,'/post/'+req.params.id+'#discussion');
+});
+router.post('/post/:id/comments/:commentId/delete',getCurrentUser,requireLogin,async (req,res) => {
+    await postsService.deleteComment(req.params.id,req.params.commentId,req.user._id);
+    res.redirect(303,'/post/'+req.params.id+'#discussion');
+});
+router.post('/post/:id/delete',getCurrentUser,requireLogin,async (req,res) => {
+    await postsService.deletePost(req.params.id,req.user._id);
+    res.redirect(303,'/dashboard');
 });
 
 module.exports = router;

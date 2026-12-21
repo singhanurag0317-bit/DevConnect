@@ -6,6 +6,7 @@
     <meta name="description" content="Write and share a new post on DevConnect.">
     <title>Write a Post — DevConnect</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/community.css">
 </head>
 <body>
     <div class="navbar-wrapper">
@@ -17,7 +18,7 @@
             
             <div class="section-header" style="margin-bottom: 32px;">
                 <span class="badge">Editor</span>
-                <h1 style="font-size: 2.5rem; margin-bottom: 8px;">Draft New Document</h1>
+                <h1 style="font-size: 2.5rem; margin-bottom: 8px;"><%= post?._id ? "Edit post" : "Write a post" %></h1>
                 <p style="font-size: 1.1rem; color: var(--text-muted);">Format using Markdown. Code blocks are fully supported.</p>
             </div>
 
@@ -28,26 +29,26 @@
                         <div class="alert alert-error">Error: <%= error %></div>
                     <% } %>
 
-                    <form action="/post/create" method="POST" id="postForm" class="card" style="padding: 40px;">
+                    <form action="<%= post?._id ? "/post/" + post._id + "/edit" : "/post/create" %>" method="POST" id="postForm" class="card" style="padding: 40px;">
                         <div class="form-group">
                             <label for="title" class="form-label" style="font-size: 0.95rem;">Document Title</label>
-                            <input type="text" id="title" name="title" class="form-input" style="font-size: 1.5rem; padding: 16px; font-weight: 700; border-radius: 8px;" placeholder="e.g. System Architecture for V2..." required />
+                            <input type="text" id="title" name="title" class="form-input" style="font-size: 1.5rem; padding: 16px; font-weight: 700; border-radius: 8px;" placeholder="e.g. System Architecture for V2..." maxlength="160" value="<%= post?.title || '' %>" required />
                         </div>
 
                         <div class="form-group" style="margin-bottom: 32px;">
                             <label for="content" class="form-label" style="font-size: 0.95rem;">Content Buffer</label>
                             <div style="border: 1px solid var(--border-bold); border-bottom: none; padding: 8px 12px; background: var(--bg-surface); border-radius: 8px 8px 0 0; display: flex; gap: 8px;">
-                                <button type="button" class="btn btn-outline" style="padding: 4px 12px; border: none; font-size: 0.85rem;" title="Bold"><b>B</b></button>
-                                <button type="button" class="btn btn-outline" style="padding: 4px 12px; border: none; font-size: 0.85rem;" title="Italic"><i>I</i></button>
-                                <button type="button" class="btn btn-outline" style="padding: 4px 12px; border: none; font-family: monospace; font-size: 0.85rem;" title="Code">&lt;/&gt;</button>
+                                <button type="button" class="btn btn-outline" style="padding: 4px 12px; border: none; font-size: 0.85rem;" title="Bold" aria-label="Bold" data-mark="**"><b>B</b></button>
+                                <button type="button" class="btn btn-outline" style="padding: 4px 12px; border: none; font-size: 0.85rem;" title="Italic" aria-label="Italic" data-mark="*"><i>I</i></button>
+                                <button type="button" class="btn btn-outline" style="padding: 4px 12px; border: none; font-family: monospace; font-size: 0.85rem;" title="Inline code" aria-label="Inline code" data-mark="`">&lt;/&gt;</button>
                             </div>
-                            <textarea id="content" name="content" class="form-input" style="height: 450px; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; line-height: 1.6; border-radius: 0 0 8px 8px; resize: vertical;" placeholder="Initialize document body here..."></textarea>
+                            <textarea id="content" name="content" class="form-input" style="height: 450px; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; line-height: 1.6; border-radius: 0 0 8px 8px; resize: vertical;" placeholder="Write your technical note..." required maxlength="20000"><%= post?.content || '' %></textarea>
                         </div>
 
-                        <div style="display:flex; justify-content: space-between; align-items:center; border-top: 1px solid var(--border-light); padding-top: 24px;">
+                        <div class="editor-actions" style="display:flex; justify-content: space-between; align-items:center; border-top: 1px solid var(--border-light); padding-top: 24px;">
                             <div style="display:flex; gap:16px; align-items:center;">
-                                <button type="submit" class="btn btn-primary">Commit Document</button>
-                                <a href="/dashboard" class="btn btn-outline">Discard Draft</a>
+                                <button type="submit" class="btn btn-primary"><%= post?._id ? "Save changes" : "Publish post" %></button>
+                                <a href="/dashboard" class="btn btn-outline">Cancel</a>
                             </div>
                             <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text-muted);" id="wordCount">Word Count: 0</div>
                         </div>
@@ -84,12 +85,23 @@
     <%- include('../partials/footer') %>
 
     <script>
+        const editor = document.getElementById('content');
+        document.querySelectorAll('[data-mark]').forEach(button => button.addEventListener('click', () => {
+            const mark = button.dataset.mark;
+            const start = editor.selectionStart, end = editor.selectionEnd;
+            const selected = editor.value.slice(start, end);
+            editor.setRangeText(mark + selected + mark, start, end, 'end');
+            editor.focus();
+            editor.setSelectionRange(start + mark.length, end + mark.length);
+            editor.dispatchEvent(new Event('input'));
+        }));
         // Simple word counter
         document.getElementById('content').addEventListener('input', function(e) {
             const text = e.target.value.trim();
             const words = text ? text.split(/\s+/).length : 0;
             document.getElementById('wordCount').textContent = 'Word Count: ' + words;
         });
+        editor.dispatchEvent(new Event('input'));
     </script>
 </body>
 </html>

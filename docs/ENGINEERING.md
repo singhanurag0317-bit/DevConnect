@@ -96,3 +96,23 @@ request, why a public API uses an allowlist, how a unique index prevents simulta
 duplicate registrations, and why a deleted account must fail even with a valid JWT.
 Exercise: implement and test a protected endpoint that returns only the current
 user's public name and bio, rejecting a missing or expired JWT.
+
+
+## Community and discovery iteration (21 December 2026)
+
+- Shared post service validates writes, implements ownership checks, fixes the editor and
+  uses idempotent atomic like/unlike operations.
+- Added public directory with bounded keyset pages, literal search and a public field
+  projection. Private profiles are excluded from discovery.
+- Added plain-text comments with owner-only deletion and an atomic per-post cap; Markdown
+  uses markdown-it with unsafe HTML and images disabled. Existing plain text is still readable.
+- Added bounded single-process IP quotas, security headers and database readiness endpoint.
+  These are incremental improvements, not proof of production security.
+- Added database-independent and real MongoDB integration scenarios. See CI for actual results.
+- Remaining: relationship/connection lifecycle, project workspace, messaging, notifications,
+  richer discovery and scaling, full account lifecycle, accessibility review and live deployment.
+- ObjectId keyset order is deterministic but only approximately chronological. Literal
+  substring search can scan documents; at scale benchmark and add a search index. The
+  in-process quotas are not shared across replicas and may need tuning for NAT users.
+
+Dependency audit identified six production dependency advisories. A non-force npm audit fix updated the lockfile; the subsequent production audit reported zero known vulnerabilities at the time of testing. CI now checks high/critical production advisories.

@@ -64,6 +64,28 @@ The public profile URL is `/developers/:id`. Choose private visibility to hide p
 details from other people; public authorship and project participation still show names.
 Professional links accept HTTPS only.
 
+## Developer directory and community
+Open `/developers` to search public profiles by name, headline, exact normalized skill or role.
+The directory never selects email addresses, passwords or private profiles. Public posts
+and comments still show author names, even when their profiles are private. A post can be
+edited or deleted only by its author; comments are plain text and only the comment writer
+can remove them. Posts support Markdown headings, emphasis and fenced code blocks; raw
+HTML and images are not rendered. Likes are explicit, idempotent actions.
+
+Feeds and the developer directory return 20 records by default, with a maximum page size
+of 50 and an ObjectId keyset cursor. The API returns `nextCursor` (null on the final page).
+Pages are ordered by descending ObjectId, not exact timestamp. The public directory uses
+literal, case-insensitive name/headline substring search and exact role/skill filters.
+
+| API | Purpose |
+| --- | --- |
+| GET /api/users?q=alex&skill=react&role=Frontend | Discover public developer profiles |
+| GET /api/posts?limit=20&before=… | Read a bounded post page |
+| PUT /api/posts/:id/like | Set liking state with JSON `liked: true` or `false` |
+| POST /api/posts/:id/comments | Add a comment with JSON `content` |
+| DELETE /api/posts/:id/comments/:commentId | Delete your own comment |
+| GET /health | Database connection readiness (200/503) |
+
 ## Engineering notes
 
 - [Technical audit and development checklist](docs/ENGINEERING.md)
@@ -72,3 +94,11 @@ Professional links accept HTTPS only.
 - New registration requires at least 8 characters and at most 72 UTF-8 bytes. Existing passwords are not rewritten.
 - Public profile and post API responses omit email addresses. Logout is a POST action.
 - Set `NODE_ENV=production` and `APP_ORIGIN` (exact public HTTPS origin, no trailing slash) when deploying; cookies are Secure in production. Use a random JWT secret of at least 32 characters.
+
+- Auth attempts are limited to 25 per IP per 15 minutes and writes to 120 per IP per minute.
+  The bounded, in-memory limiter is for a single process; use a shared store for replicas.
+  Configure TRUST_PROXY_HOPS only after verifying the reverse proxy topology. The client
+  must not be able to forge the effective address. These limits are not a security audit.
+- Comments are stored in the parent document with an atomic 200-comment cap. Before
+  scaling beyond that, migrate comments to a separate indexed collection. Feed queries
+  exclude comment contents.

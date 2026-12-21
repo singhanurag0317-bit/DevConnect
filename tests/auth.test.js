@@ -37,10 +37,12 @@ test('HTTP auth, cookie and public-profile regression checks (mocked persistence
         assert.equal(fields,PUBLIC_FIELDS);
         return {_id:id,name:user.name,bio:user.bio};
     }}));
-    t.mock.method(Post,'find',() => ({populate:(path,fields) => {
-        assert.equal(fields,'name');
-        return {sort:async () => [{title:'note',author:{name:'Alex'}}]};
-    }}));
+    t.mock.method(Post,'find',() => {
+        const chain = { sort:()=>chain, limit:()=>chain, select:()=>chain, populate:(path,fields)=>{
+            assert.equal(fields,'name'); return chain;
+        }, lean:async()=>[{title:'note',author:{name:'Alex'}}] };
+        return chain;
+    });
     const server = app.listen(0,'127.0.0.1');
     await once(server,'listening');
     t.after(() => new Promise(resolve => server.close(resolve)));

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Find developers — DevConnect</title><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/community.css"></head>
+<body>
+<div class="navbar-wrapper"><%- include('../partials/navbar') %></div>
+<main class="container-wide community">
+    <header class="section-header"><h1>Find developers</h1><p>Discover developers by name, role or technical skill.</p></header>
+    <form method="get" action="/developers" class="card discovery-filter">
+        <label>Name or headline<input class="form-input" name="q" value="<%= search.q %>" maxlength="80" placeholder="Search developers"></label>
+        <label>Skill<input class="form-input" name="skill" value="<%= search.skill %>" maxlength="24" placeholder="e.g. React"></label>
+        <label>Role<select class="form-input" name="role"><option value="">All roles</option><% roles.forEach(role=>{ %><option value="<%= role %>" <%= role===search.role?'selected':'' %>><%= role %></option><% }) %></select></label>
+        <button class="btn btn-primary" type="submit">Search</button>
+        <a class="btn btn-outline" href="/developers">Reset</a>
+    </form>
+    <section class="developer-grid" aria-label="Search results">
+        <% if (!developers.length) { %><p>No public profiles match these filters. Try a different search.</p><% } %>
+        <% developers.forEach(developer=>{ %>
+            <article class="card developer-card">
+                <div class="developer-heading"><span class="avatar avatar-lg"><%= developer.name.charAt(0).toUpperCase() %></span><div><h2><a href="/developers/<%= developer._id %>"><%= developer.name %></a></h2><p><%= developer.headline || developer.preferredRole || 'Developer' %></p></div></div>
+                <% if (developer.location) { %><p><%= developer.location %></p><% } %>
+                <% if (developer.weeklyHours != null) { %><p><%= developer.weeklyHours %> hours available / week</p><% } %>
+                <div class="skills-list"><% (developer.skills||[]).forEach(skill=>{ %><span class="badge"><%= skill %></span><% }) %></div>
+                <a class="btn btn-secondary" href="/developers/<%= developer._id %>">View profile</a>
+            </article>
+        <% }) %>
+    </section>
+    <% if(nextHref){ %><a class="btn btn-outline next-page" href="<%= nextHref %>">More developers →</a><% } %>
+</main>
+<%- include('../partials/footer') %>
+</body></html>
