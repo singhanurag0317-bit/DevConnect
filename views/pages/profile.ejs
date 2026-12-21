@@ -7,7 +7,7 @@
   <header>
     <div class="profile-heading"><div class="profile-avatar" aria-hidden="true"><%= profile.name.charAt(0).toUpperCase() %></div>
     <div><h1><%= profile.name %></h1><p><%= profile.headline || 'Developer' %></p><% if(profile.location){%><p><%= profile.location %></p><%}%></div></div>
-    <% if(own){%><p>Profile visibility: <%= profile.profileVisibility || 'public' %></p><a class="btn btn-secondary" href="/developers/me/edit">Edit profile</a><%}%>
+    <% if(own){%><p>Profile visibility: <%= profile.profileVisibility || 'public' %></p><a class="btn btn-secondary" href="/developers/me/edit">Edit profile</a> <a class="btn btn-outline" href="/account">Account settings</a><%}%>
     <% if(user && !own){ %>
       <% if(!connection || connection.status==='closed'){ %><form method="post" action="/network/request/<%= profile._id %>"><button class="btn btn-primary" type="submit">Connect</button></form>
       <% } else if(connection.status==='accepted'){ %><a class="btn btn-primary" href="/network/<%= connection._id %>/messages">Message</a>

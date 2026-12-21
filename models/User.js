@@ -20,6 +20,12 @@ const userSchema = new mongoose.Schema({
         required: [true, 'Password is required'],
         minlength: 6
     },
+    authVersion: {type:Number,default:0},
+    emailVerifiedAt: {type:Date,default:null},
+    verificationTokenHash: {type:String,select:false},
+    verificationExpiresAt: {type:Date,select:false},
+    resetTokenHash: {type:String,select:false},
+    resetExpiresAt: {type:Date,select:false},
     bio: { type: String, default: '', maxlength: 500 },
     headline: { type: String, default: '', maxlength: 100 },
     skills: { type: [String], default: [], validate: values => values.length <= 30 && values.every(s => s.length <= 24) },
@@ -33,6 +39,9 @@ const userSchema = new mongoose.Schema({
     location: { type: String, default: '', maxlength: 100 },
     profileVisibility: { type: String, default: 'public', enum: ['public', 'private'] }
 }, { timestamps: true });
+
+userSchema.index({verificationTokenHash:1},{sparse:true});
+userSchema.index({resetTokenHash:1},{sparse:true});
 
 userSchema.pre('save', async function() {
     if (!this.isModified('password')) return;

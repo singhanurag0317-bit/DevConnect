@@ -12,7 +12,7 @@ if (proxyHops && /^[1-9]$/.test(proxyHops)) app.set('trust proxy', Number(proxyH
 // Middleware
 app.disable('x-powered-by');
 app.use((req,res,next) => {
-    res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin'});
+    res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"});
     if (process.env.NODE_ENV === 'production') res.set('Strict-Transport-Security','max-age=31536000');
     next();
 });
@@ -39,6 +39,7 @@ app.use('/api/posts', require('./routes/postRoutes'));
 const network = require('./routes/network');
 app.use('/api/network', network.api);
 app.use('/network', network.router);
+app.use('/account', require('./routes/account'));
 
 // View Routes (EJS pages)
 app.use('/', require('./routes/viewRoutes'));

@@ -36,8 +36,8 @@ router.get('/auth/login', (req, res) => {
 router.post('/auth/login', async (req, res, next) => {
     try {
         const user = await auth.login(req.body);
-        auth.setSession(res, user);
-        res.redirect('/dashboard');
+        await auth.setSession(res, user);
+        res.redirect(process.env.REQUIRE_EMAIL_VERIFICATION==='true'&&!user.emailVerifiedAt?'/account':'/dashboard');
     } catch (err) {
         if (err instanceof auth.AuthError) return res.status(err.status).render('pages/login', { error: err.message });
         next(err);
@@ -58,8 +58,8 @@ router.post('/auth/register', async (req, res, next) => {
     }
 });
 
-router.post('/auth/logout', (req, res) => {
-    auth.clearSession(res);
+router.post('/auth/logout', async (req, res) => {
+    await auth.clearSession(req,res);
     res.redirect(303, '/auth/login');
 });
 
