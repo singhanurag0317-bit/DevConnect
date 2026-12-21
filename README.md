@@ -140,12 +140,27 @@ Session cookies now require a corresponding unexpired server-side session;
 logout revokes that session. Changing or resetting a password invalidates all
 previous sessions. Users with older JWT-only cookies must sign in again.
 Account settings contains email ownership verification and password change.
-Password recovery is available from sign in when SMTP is configured. Set
+Password recovery is available from sign in when transactional email is configured. For SMTP, set
 SMTP_HOST, SMTP_PORT (465 or 587), SMTP_USER, SMTP_PASS and MAIL_FROM through your
 host's secret manager, and APP_ORIGIN to the exact application origin. Never
-commit credentials. The application can run without email delivery; enable
+commit credentials. On Render use the HTTPS email provider documented in [Deployment and operations](docs/DEPLOYMENT.md) instead. The application can run without email delivery; enable
 REQUIRE_EMAIL_VERIFICATION=true only after successfully testing mail delivery.
 
 ## Deployment
 
 See [Deployment and operations](docs/DEPLOYMENT.md) for Docker Compose, Render, MongoDB Atlas and transactional email setup. Use `npm run smoke` to check a local or hosted application. No live URL is claimed until an actual hosted instance has passed verification.
+
+## Browser verification and benchmark
+
+```sh
+npx playwright install --with-deps chromium
+npm run test:layout
+npm run test:browser   # needs disposable MongoDB; TEST_MONGO_URI may be set
+npm run benchmark:matching
+```
+
+The fixture test checks 16 screens at mobile and desktop widths, the editor,
+theme persistence and automated accessibility criteria in both themes. The full browser
+walkthrough uses two fictional accounts and a dedicated temporary database.
+The matching benchmark reports synthetic CPU-only timings for repeatable
+candidate counts; it is not a production latency or throughput claim.

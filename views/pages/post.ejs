@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="<%= post.title %> — A post on DevConnect by <%= (post.author?.name || 'Former member') %>">
     <title><%= post.title %> — DevConnect</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/theme.js"></script><link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/community.css">
 </head>
 <body>
@@ -15,7 +15,7 @@
 
     <main class="flex-1">
         <article class="container-sm" style="padding-top: 64px; padding-bottom: 120px;">
-            <a href="/explore" class="btn btn-outline" style="margin-bottom: 40px; border-radius: 6px; padding: 6px 12px; font-size: 0.85rem;">&larr; Back to Network</a>
+            <a href="/explore" class="btn btn-outline" style="margin-bottom: 40px; border-radius: 6px; padding: 6px 12px; font-size: 0.85rem;">&larr; Back to posts</a>
 
             <header class="article-header" style="margin-bottom: 48px; border-bottom: 1px solid var(--border-light); padding-bottom: 32px;">
                 <h1 style="font-size: 3.5rem; margin-bottom: 24px; line-height: 1.1;"><%= post.title %></h1>
@@ -37,7 +37,7 @@
                                     <input type="hidden" name="liked" value="<%= !hasLiked %>">
                         <button type="submit" class="btn <%= hasLiked ? 'btn-primary' : 'btn-outline' %>" style="border-radius: 6px; padding: 8px 16px;">
                             <svg width="16" height="16" fill="<%= hasLiked ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-right: 6px;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                            <%= post.likes ? post.likes.length : 0 %> Approvals
+                            <%= post.likes ? post.likes.length : 0 %> Likes
                         </button>
                     </form>
                 </div>

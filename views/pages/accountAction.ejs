@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Account security · DevConnect</title><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/community.css"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Account security · DevConnect</title><script src="/js/theme.js"></script><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/community.css"></head>
 <body><div class="navbar-wrapper"><%- include('../partials/navbar',{user:null}) %></div><main class="container-sm community"><section class="card">
 <% if(mode==='forgot'){ %><h1>Reset your password</h1><p>Enter the email registered to your account.</p>
 <form method="post" action="/account/forgot" style="display:grid;gap:12px;margin-top:16px"><label>Email<input class="form-input" type="email" name="email" autocomplete="email" required maxlength="254"></label><button class="btn btn-primary">Send reset link</button></form>
