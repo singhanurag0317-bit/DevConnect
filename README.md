@@ -88,9 +88,10 @@ literal, case-insensitive name/headline substring search and exact role/skill fi
 
 ## Engineering notes
 
+- [Architecture, schema and API contract](docs/ARCHITECTURE.md)
 - [Technical audit and development checklist](docs/ENGINEERING.md)
 - `npm test` runs database-independent validation tests and HTTP regression tests with mocked persistence.
-- `npm run test:integration` requires a dedicated local test MongoDB instance. It creates and drops a uniquely named synthetic database; never use a production connection.
+- `npm run test:integration` requires a dedicated local test MongoDB instance. It creates and drops uniquely named synthetic databases and runs bounded query-plan checks; never use a production connection.
 - New registration requires at least 8 characters and at most 72 UTF-8 bytes. Existing passwords are not rewritten.
 - Public profile and post API responses omit email addresses. Logout is a POST action.
 - Set `NODE_ENV=production` and `APP_ORIGIN` (exact public HTTPS origin, no trailing slash) when deploying; cookies are Secure in production. Use a random JWT secret of at least 32 characters.

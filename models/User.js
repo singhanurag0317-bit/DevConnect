@@ -40,6 +40,9 @@ const userSchema = new mongoose.Schema({
     profileVisibility: { type: String, default: 'public', enum: ['public', 'private'] }
 }, { timestamps: true });
 
+// Exact directory filters use compound indexes in keyset order.
+userSchema.index({skills:1,_id:-1});
+userSchema.index({preferredRole:1,_id:-1});
 userSchema.index({verificationTokenHash:1},{sparse:true});
 userSchema.index({resetTokenHash:1},{sparse:true});
 
