@@ -459,3 +459,10 @@ a { color: var(--text-main); text-decoration: none; transition: var(--transition
 [data-theme=dark] .message.own p{color:var(--text-main)}
 [data-theme=dark] :focus-visible{outline-color:#8be8b9!important}
 [data-theme=dark] .alert-error,[data-theme=dark] .profile .profile-error{background:#4b2525;color:#ffd2d2;border-color:#864646}
+/* Keep text and backgrounds in sync during a theme change. */
+a,.btn{transition-property:transform,box-shadow}
+[data-theme=dark] .btn-secondary,[data-theme=dark] .btn-outline{
+  background:#20302a;color:#f1f6f3;border-color:#4e6759
+}
+[data-theme=dark] .btn-secondary:hover,[data-theme=dark] .btn-outline:hover{background:#30433a;color:#fff}
+[data-theme=dark] .network-summary a,[data-theme=dark] .community p a:not(.btn){color:#91e8bd}

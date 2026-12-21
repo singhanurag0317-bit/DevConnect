@@ -158,9 +158,9 @@ Dependency audit identified six production dependency advisories. A non-force np
 
 - Original green visual identity retained; simplified copy, layout widths, mobile
   navigation, visible focus, reduced-motion support and persistent dark-mode preference.
-- Browser fixture tests render 15 screens at 390px and 1366px, exercise Markdown
+- Browser fixture tests render 16 screens at 390px and 1366px, exercise Markdown
   toolbar and theme persistence; axe checks WCAG A/AA serious/critical findings
-  on desktop light screens and selected dark screens. Automated checks are not a
+  on desktop light and dark screens. Automated checks are not a
   complete accessibility certification.
 - A separate browser walkthrough uses two accounts in a disposable MongoDB database
   and tests post/comment, accepted connection, live messaging and project milestone

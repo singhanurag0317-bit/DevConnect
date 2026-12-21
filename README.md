@@ -159,8 +159,8 @@ npm run test:browser   # needs disposable MongoDB; TEST_MONGO_URI may be set
 npm run benchmark:matching
 ```
 
-The fixture test checks 15 screens at mobile and desktop widths, the editor,
-theme persistence and selected automated accessibility criteria. The full browser
+The fixture test checks 16 screens at mobile and desktop widths, the editor,
+theme persistence and automated accessibility criteria in both themes. The full browser
 walkthrough uses two fictional accounts and a dedicated temporary database.
 The matching benchmark reports synthetic CPU-only timings for repeatable
 candidate counts; it is not a production latency or throughput claim.

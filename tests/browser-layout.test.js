@@ -28,7 +28,7 @@ test('synthetic browser layouts at phone and desktop widths, including editor in
         ['projects',{user,demo:false,mine:false,developer,roles:ROLES,cards:rankProjects([{_id:id,title:'Developer tools',pitch:'Build a tool',skills:['react'],slots:2,creator:'Alex',owner:true,requests:[]}],developer),q:'',open:''}],
         ['network',{user,connections:[connection],nextCursor:null,summary:{unreadMessages:1,pendingConnections:0,projectNotices:1},otherPerson}],
         ['messages',{user,peer,connection,messages:[{_id:id,sender:peerId,recipient:id,text:'Can you review my PR?',createdAt:new Date()}],nextCursor:null,history:true}],
-        ['workspace',{user,board}],['account',{user,mailConfigured:false,notice:null}]
+        ['workspace',{user,board}],['account',{user,mailConfigured:false,notice:null}],['accountAction',{mode:'forgot',notice:null,token:''}]
     ];
     for(const [name,data] of checks)fixture.get('/'+name,(req,res)=>res.render('pages/'+name,data));
     fixture.get('/api/network/summary',(req,res)=>res.json({unreadMessages:1,pendingConnections:0,projectNotices:1}));
@@ -58,8 +58,11 @@ test('synthetic browser layouts at phone and desktop widths, including editor in
     await page.goto(base+'/workspace');await page.getByRole('button',{name:'Dark mode',exact:true}).click();
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     await page.goto(base+'/network');assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
-    for(const name of ['workspace','network','developers','account','projects','createPost']){
+    for(const [name] of checks){
         await page.goto(base+'/'+name);
+        assert.equal(await page.locator('html').getAttribute('data-theme'),'dark',name);
+        const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
+        if(overflow)problems.push(name+' dark overflows');
         const report=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
         for(const v of report.violations.filter(v=>['serious','critical'].includes(v.impact)))problems.push(name+' dark '+v.id+': '+v.nodes.map(n=>n.target.join(' ')).join(', '));
     }
