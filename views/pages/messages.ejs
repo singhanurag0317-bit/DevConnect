@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messages · DevConnect</title>
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/community.css"><link rel="stylesheet" href="/css/network.css">
+</head><body><div class="navbar-wrapper"><%- include('../partials/navbar') %></div>
+<main class="container-sm community">
+  <a href="/network" class="btn btn-outline">← Network</a>
+  <header class="section-header" style="margin-top:24px"><h1><%= peer?.name||'Former member' %></h1><p>Private conversation</p></header>
+  <section class="card conversation" data-conversation="<%= connection._id %>" data-user="<%= user._id %>" data-history="<%= history %>">
+    <% if(nextCursor){ %><a href="/network/<%= connection._id %>/messages?before=<%= nextCursor %>" class="older-messages">← Older messages</a><% } %>
+    <% if(history){ %><a href="/network/<%= connection._id %>/messages">Return to latest messages</a><% } %>
+    <div class="message-list" aria-live="polite" data-message-list>
+      <% if(!messages.length){ %><p>No messages yet. Say hello!</p><% } %>
+      <% messages.forEach(m=>{const own=String(m.sender)===String(user._id); %><article class="message <%= own?'own':'' %>" data-message-id="<%= m._id %>"><p><%= m.text %></p><small><%= new Date(m.createdAt).toLocaleString() %><%= own&&m.readAt?' · Read':'' %></small></article><% }) %>
+    </div>
+    <% if(!history){ %><form method="post" action="/network/<%= connection._id %>/messages" class="message-composer" data-message-form><label for="message">Message</label><textarea id="message" name="text" class="form-input" required maxlength="2000" rows="3" placeholder="Write a message…"></textarea><button class="btn btn-primary">Send</button><p role="status" data-message-status></p></form><% } %>
+  </section>
+</main><%- include('../partials/footer') %></body></html>

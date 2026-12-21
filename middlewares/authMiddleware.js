@@ -16,12 +16,14 @@ async function resolveUser(req) {
 
 const protect = async (req, res, next) => {
     req.user = await resolveUser(req);
+    if (req.user) res.set('Cache-Control','private, no-store');
     if (!req.user) return res.status(401).json({ message: 'Not authorized' });
     next();
 };
 
 const getCurrentUser = async (req, res, next) => {
     req.user = await resolveUser(req);
+    if (req.user) res.set('Cache-Control','private, no-store');
     next();
 };
 

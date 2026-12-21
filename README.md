@@ -102,3 +102,19 @@ literal, case-insensitive name/headline substring search and exact role/skill fi
 - Comments are stored in the parent document with an atomic 200-comment cap. Before
   scaling beyond that, migrate comments to a separate indexed collection. Feed queries
   exclude comment contents.
+
+
+## Connections and messages
+
+Search public profiles at `/developers`, open a profile and send a connection
+request. Incoming requests appear in **Network**; only the recipient accepts.
+Either person can remove an accepted connection. Closed requests can be renewed
+after 24 hours. Only accepted connections can send or view persisted message
+history. If reaccepted, the previous history becomes available again.
+The in-app badge shows incoming requests and unread messages. Server-sent events
+(SSE) carry only refresh hints; authenticated JSON endpoints read the actual
+messages. The browser reconciles every 15 seconds and on reconnection. The
+in-process event hub is bounded and supports immediate refresh on one instance;
+cross-instance delivery uses the periodic reconciliation, not a shared push bus.
+Messages are plain text, paginated by ObjectId, with read receipts; no push/email
+delivery or end-to-end encryption is claimed.

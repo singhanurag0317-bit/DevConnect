@@ -8,6 +8,7 @@
         <a href="/post/create" class="nav-link">Write</a>
         
         <% if (typeof user !== 'undefined' && user) { %>
+            <a href="/network" class="nav-link">Network <span data-network-badge hidden></span></a>
             <div class="user-menu">
                 <a href="/developers/me" class="avatar avatar-sm" title="Your developer profile" aria-label="Your developer profile">
                     <%= user.name.charAt(0).toUpperCase() %>
@@ -26,6 +27,7 @@
                 <a href="/explore">Explore</a>
                 <a href="/developers">Developers</a>
                 <a href="/post/create">Write</a>
+                <a href="/network">Network <span data-network-badge hidden></span></a>
                 <a href="/developers/me">Profile</a>
                 <form action="/auth/logout" method="post"><button type="submit">Logout</button></form>
             <% } else { %>
@@ -36,3 +38,4 @@
         </div>
     </details>
 </nav>
+<% if (typeof user !== "undefined" && user) { %><script src="/js/network.js" defer></script><% } %>
