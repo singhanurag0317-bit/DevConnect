@@ -27,18 +27,18 @@ pages working; share pure domain services and API contracts first. Add React/Typ
 incrementally only where client-side state (chat, Kanban) justifies it. Do not add
 Redis/BullMQ until real measured workload or cross-instance messaging requires them.
 
-## Delivery checklist
+## Delivery checklist (updated 21 December 2026)
 
-- [x] Phase 0: source and GitHub history audit (runtime database/browser/deployment checks outstanding).
-- [ ] Phase 1: shared services, input validation, central errors, consistent APIs and configuration.
-- [ ] Phase 2: secure auth, verified account lifecycle, permission-aware professional profiles.
-- [ ] Phase 3: richer project discovery and application lifecycle; preserve atomic last-seat update.
-- [ ] Phase 4: explainable, tested skill and preference matching; document complexity; no ML claims.
-- [ ] Phase 5: technical posting, Markdown, comments, connections and cursor feed.
-- [ ] Phase 6: authorised real-time messaging, notifications and reconnection.
-- [ ] Phase 7: membership-based workspace, Kanban, milestones and repository links.
+- [x] Phase 0: source and GitHub history audit.
+- [x] Phase 1: shared services, input validation, central errors, consistent APIs and configuration.
+- [x] Phase 2: session revocation, verification/recovery flows (mail provider setup pending), permission-aware professional profiles.
+- [x] Phase 3: richer project discovery and application lifecycle; preserve atomic last-seat update.
+- [x] Phase 4: explainable, tested skill and preference matching; document complexity; no ML claims.
+- [x] Phase 5: technical posting, Markdown, comments, connections and cursor feed.
+- [x] Phase 6: authorised real-time messaging, notifications and reconnection.
+- [x] Phase 7: membership-based workspace, Kanban, milestones and repository links.
 - [ ] Phase 8: indexes, query plans, concurrency, rate limits, health, reproducible benchmarks.
-- [ ] Phase 9: original polished UI, responsive accessible screens and honest demo.
+- [ ] Phase 9: responsive original UI, theme and fixture browser checks (complete CI gate required).
 - [ ] Phase 10: CI, integration, E2E, security, accessibility and performance checks.
 - [ ] Phase 11: sustainable hosting and separate synthetic demo data, deployment verification.
 - [ ] Phase 12: README, genuine screenshots, architecture/schema/API docs, interview prep.
@@ -65,8 +65,9 @@ OAuth and production security review remain pending.
 - [x] Professional headline, bio, education, experience, location and validated links.
 - [x] Small-screen navigation menu; profile detail privacy applied to public post author bio.
 - [x] Chromium fixture-based smoke checks at 390px and 1366px on matching, profile and edit screens; expanded match explanations and mobile menu; no horizontal overflow detected. Not a full accessibility or database-backed E2E audit.
-- [ ] Avatar upload, skill proficiency, experience weighting, interests, complementary skills, developer search; validate ranking quality with labeled evaluation data.
-- [ ] Complete profile, applicant and workspace workflows.
+- [x] Developer directory and role/skill search.
+- [ ] Optional future extensions: avatar upload, skill proficiency, experience weighting, interests, complementary skills; validate ranking quality with labeled evaluation data.
+- [x] Core profile, applicant and workspace workflows (see later iterations).
 
 See [MATCHING.md](MATCHING.md) for scoring details and a learning exercise.
 
@@ -152,3 +153,33 @@ Dependency audit identified six production dependency advisories. A non-force np
 - Content Security Policy forbids inline scripts and cross-origin connections;
   inline styles and Google Fonts remain allowed for the existing interface.
   Index readiness and graceful shutdown are checked on startup.
+
+## Quality, UI and deployment readiness
+
+- Original green visual identity retained; simplified copy, layout widths, mobile
+  navigation, visible focus, reduced-motion support and persistent dark-mode preference.
+- Browser fixture tests render 15 screens at 390px and 1366px, exercise Markdown
+  toolbar and theme persistence; axe checks WCAG A/AA serious/critical findings
+  on desktop light screens and selected dark screens. Automated checks are not a
+  complete accessibility certification.
+- A separate browser walkthrough uses two accounts in a disposable MongoDB database
+  and tests post/comment, accepted connection, live messaging and project milestone
+  workflows; CI status is the source of truth for test outcomes.
+- `npm run benchmark:matching` measures the CPU-only ranking function on deterministic
+  synthetic inputs. It does not measure database query or network latency.
+- Docker and Render configuration are ready; actual hosted app, transactional email,
+  external load testing, detailed query plans and operational monitoring remain
+  distinct acceptance gates. No production deployment is claimed yet.
+
+## Interview preparation
+
+- Explain the browser → Express route → authorization/service → Mongoose → MongoDB
+  path using one real workflow rather than claiming microservices.
+- Explain the conditional last-seat update and canonical connection unique index.
+- Describe the three weighted matching factors, missing-data renormalization,
+  stable ordering and why the score is a heuristic rather than AI accuracy.
+- Explain why SSE carries hints rather than private data, and how reconnect/polling
+  handles missed events. A shared event bus would be required for multi-instance push.
+- Explain the difference between a signed cookie and an actively revocable session.
+- Discuss the bounded arrays, keyset pagination and indexes; explain the migration
+  path if usage exceeds the current caps.

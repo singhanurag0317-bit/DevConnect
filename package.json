@@ -8,7 +8,10 @@
     "dev": "nodemon server.js",
     "test": "node --test tests/auth.test.js tests/matching.test.js tests/profile.test.js tests/community.test.js tests/network.test.js tests/workspace.test.js tests/account.test.js",
     "test:integration": "node --test tests/projects.test.js tests/community.integration.test.js tests/network.integration.test.js tests/workspace.integration.test.js tests/account.integration.test.js",
-    "smoke": "node scripts/smoke.js"
+    "smoke": "node scripts/smoke.js",
+    "test:layout": "node --test tests/browser-layout.test.js",
+    "test:browser": "node --test tests/browser-layout.test.js tests/browser.integration.test.js",
+    "benchmark:matching": "node scripts/benchmark-matching.js"
   },
   "keywords": [],
   "author": "",
@@ -25,7 +28,9 @@
     "nodemailer": "^10.6.10"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "@axe-core/playwright": "^4.14.1",
+    "nodemon": "^3.1.14",
+    "playwright": "^1.66.1"
   },
   "engines": {
     "node": ">=22"

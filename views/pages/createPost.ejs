@@ -19,7 +19,7 @@
             <div class="section-header" style="margin-bottom: 32px;">
                 <span class="badge">Editor</span>
                 <h1 style="font-size: 2.5rem; margin-bottom: 8px;"><%= post?._id ? "Edit post" : "Write a post" %></h1>
-                <p style="font-size: 1.1rem; color: var(--text-muted);">Format using Markdown. Code blocks are fully supported.</p>
+                <p style="font-size: 1.1rem; color: var(--text-muted);">Use Markdown to format headings, emphasis and code blocks.</p>
             </div>
 
             <div class="write-layout">
@@ -31,12 +31,12 @@
 
                     <form action="<%= post?._id ? "/post/" + post._id + "/edit" : "/post/create" %>" method="POST" id="postForm" class="card" style="padding: 40px;">
                         <div class="form-group">
-                            <label for="title" class="form-label" style="font-size: 0.95rem;">Document Title</label>
+                            <label for="title" class="form-label" style="font-size: 0.95rem;">Title</label>
                             <input type="text" id="title" name="title" class="form-input" style="font-size: 1.5rem; padding: 16px; font-weight: 700; border-radius: 8px;" placeholder="e.g. System Architecture for V2..." maxlength="160" value="<%= post?.title || '' %>" required />
                         </div>
 
                         <div class="form-group" style="margin-bottom: 32px;">
-                            <label for="content" class="form-label" style="font-size: 0.95rem;">Content Buffer</label>
+                            <label for="content" class="form-label" style="font-size: 0.95rem;">Content</label>
                             <div style="border: 1px solid var(--border-bold); border-bottom: none; padding: 8px 12px; background: var(--bg-surface); border-radius: 8px 8px 0 0; display: flex; gap: 8px;">
                                 <button type="button" class="btn btn-outline" style="padding: 4px 12px; border: none; font-size: 0.85rem;" title="Bold" aria-label="Bold" data-mark="**"><b>B</b></button>
                                 <button type="button" class="btn btn-outline" style="padding: 4px 12px; border: none; font-size: 0.85rem;" title="Italic" aria-label="Italic" data-mark="*"><i>I</i></button>
@@ -58,21 +58,21 @@
                 <!-- Writing Tips Sidebar -->
                 <aside>
                     <div class="card" style="position: sticky; top: 120px;">
-                        <h3 style="font-size: 1.1rem; margin-bottom: 24px; border-bottom: 1px solid var(--border-light); padding-bottom: 16px;">Publishing Intel</h3>
+                        <h3 style="font-size: 1.1rem; margin-bottom: 24px; border-bottom: 1px solid var(--border-light); padding-bottom: 16px;">Writing tips</h3>
                         <div style="color: var(--text-main); font-size: 0.9rem; line-height: 1.6; display: flex; flex-direction: column; gap: 20px;">
                             
                             <div>
-                                <strong style="color: var(--accent-green); display: block; margin-bottom: 4px;">// 01. Naming Convention</strong>
+                                <strong style="color: var(--text-main); display: block; margin-bottom: 4px;">Choose a clear title</strong>
                                 <p style="color: var(--text-muted);">Ensure the title reflects the exact technical domain or problem solved.</p>
                             </div>
                             
                             <div>
-                                <strong style="color: var(--accent-gold); display: block; margin-bottom: 4px;">// 02. Structure & Hierarchy</strong>
+                                <strong style="color: var(--text-main); display: block; margin-bottom: 4px;">Use headings</strong>
                                 <p style="color: var(--text-muted);">Use markdown headings (##) to divide complex systems into digestible blocks.</p>
                             </div>
                             
                             <div>
-                                <strong style="color: var(--text-main); display: block; margin-bottom: 4px;">// 03. Code Blocks</strong>
+                                <strong style="color: var(--text-main); display: block; margin-bottom: 4px;">Include code examples</strong>
                                 <p style="color: var(--text-muted);">Surround code with triple backticks (```) for accurate syntax rendering.</p>
                             </div>
                         </div>

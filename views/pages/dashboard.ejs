@@ -36,7 +36,7 @@
                                 <span>Peers</span>
                             </div>
                         </div>
-                        <a href="/post/create" class="btn btn-primary" style="width: 100%; margin-top: 24px;">New Document</a>
+                        <a href="/post/create" class="btn btn-primary" style="width: 100%; margin-top: 24px;">New post</a>
                     </div>
 
                     <div class="card mt-8">
@@ -52,19 +52,19 @@
                 <!-- Main Feed -->
                 <div>
                     <div class="section-header" style="margin-bottom: 32px;">
-                        <h1 style="font-size: 2.5rem; margin-bottom: 8px;">System Dashboard</h1>
-                        <p style="font-size: 1.1rem; color: var(--text-muted);">Overview of platform activity and documentation.</p>
+                        <h1 style="font-size: 2.5rem; margin-bottom: 8px;">Your dashboard</h1>
+                        <p style="font-size: 1.1rem; color: var(--text-muted);">Find recent posts and share what you are learning.</p>
                     </div>
 
                     <div style="display: flex; gap: 16px; margin-bottom: 40px;">
-                        <a href="/post/create" class="btn btn-primary">Create Record</a>
-                        <a href="/explore" class="btn btn-outline">Explore Network</a>
+                        <a href="/post/create" class="btn btn-primary">Write a post</a>
+                        <a href="/explore" class="btn btn-outline">Explore posts</a>
                     </div>
                     
                     <% if (posts.length === 0) { %>
                         <div class="card" style="text-align: center; padding: 60px;">
-                            <p class="mono">No records found on the network.</p>
-                            <a href="/post/create" class="btn btn-outline" style="margin-top: 24px;">Initialize First Record</a>
+                            <p class="mono">No posts yet.</p>
+                            <a href="/post/create" class="btn btn-outline" style="margin-top: 24px;">Write your first post</a>
                         </div>
                     <% } else { %>
                         <% posts.forEach(post => { %>
@@ -80,9 +80,9 @@
                                 <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-light);">
                                     <span style="font-size: 0.85rem; color: var(--text-muted); font-family: 'JetBrains Mono';">
                                         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align: middle; margin-right: 4px;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                                        <%= post.likes ? post.likes.length : 0 %> Approvals
+                                        <%= post.likes ? post.likes.length : 0 %> Likes
                                     </span>
-                                    <a href="/post/<%= post._id %>" style="font-size: 0.9rem; font-weight: 600;">View Thread &rarr;</a>
+                                    <a href="/post/<%= post._id %>" style="font-size: 0.9rem; font-weight: 600;">Open post &rarr;</a>
                                 </div>
                             </div>
                         <% }) %>
