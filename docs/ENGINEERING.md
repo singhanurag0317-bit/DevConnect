@@ -116,3 +116,20 @@ user's public name and bio, rejecting a missing or expired JWT.
   in-process quotas are not shared across replicas and may need tuning for NAT users.
 
 Dependency audit identified six production dependency advisories. A non-force npm audit fix updated the lockfile; the subsequent production audit reported zero known vulnerabilities at the time of testing. CI now checks high/critical production advisories.
+
+
+## Networking and collaboration iteration
+
+- Connection request pair is canonical and unique; only the recipient may accept,
+  decline a pending incoming request, and either party may disconnect.
+- Persistent messages are restricted to accepted connections. A separate collection
+  indexes conversation history and unread state. SSE sends refresh hints only;
+  reconnects and 15-second reconciliation re-check authorization and state.
+- Members-only project workspace derives membership directly from accepted join
+  requests. Task writes use membership in the same conditional MongoDB update.
+  The owner's repository link, assignment and deletion operations are owner-only.
+- Tasks, milestones, due dates, repository links, status columns and project notices
+  are implemented. Embedded tasks and join requests are capped at 200 per project.
+- Limitations: no shared event broker, no multi-instance instant delivery, no e-mail
+  or mobile push, no external GitHub API synchronization, and no drag-and-drop.
+  Project matching still uses the latest 100 candidates (optionally filtered).

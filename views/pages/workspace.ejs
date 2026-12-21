@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= board.title %> workspace · DevConnect</title>
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/community.css"><link rel="stylesheet" href="/css/workspace.css">
+</head><body><div class="navbar-wrapper"><%- include('../partials/navbar') %></div>
+<main class="container-wide community">
+  <a href="/projects?view=mine" class="btn btn-outline">← My projects</a>
+  <header class="workspace-header"><div><h1><%= board.title %></h1><p><%= board.pitch %></p><div class="team-members"><% board.members.forEach(member=>{ %><span class="badge"><%= member.name %></span><% }) %></div></div>
+    <div class="card"><h2>Repository</h2><% if(board.repositoryUrl){ %><a href="<%= board.repositoryUrl %>" rel="noopener noreferrer"><u>Open GitHub repository ↗</u></a><% }else{ %><p>No repository linked.</p><% } %>
+    <% if(board.own){ %><form method="post" action="/projects/<%= board.id %>/workspace/repository"><label>GitHub URL<input class="form-input" name="url" type="url" maxlength="300" value="<%= board.repositoryUrl %>" placeholder="https://github.com/owner/repo"></label><button class="btn btn-secondary">Save link</button></form><% } %></div>
+  </header>
+  <section class="card workspace-progress"><div><h2>Team progress</h2><p><%= board.tasks.filter(t=>t.status==='done').length %> of <%= board.tasks.length %> items complete</p></div><progress max="<%= Math.max(1,board.tasks.length) %>" value="<%= board.tasks.filter(t=>t.status==='done').length %>" aria-label="Tasks completed"></progress></section>
+  <details class="card new-task"><summary>Add task or milestone</summary>
+    <form method="post" action="/projects/<%= board.id %>/workspace/tasks" class="task-form">
+      <label>Title<input class="form-input" name="title" required maxlength="100"></label>
+      <label>Type<select class="form-input" name="kind"><option value="task">Task</option><option value="milestone">Milestone</option></select></label>
+      <label class="task-description">Description<textarea class="form-input" name="description" maxlength="500" rows="3"></textarea></label>
+      <label>Assignee<select class="form-input" name="assignee"><option value="">Unassigned</option><% board.members.forEach(member=>{ %><option value="<%= member._id %>"><%= member.name %></option><% }) %></select></label>
+      <label>Due date<input class="form-input" type="date" name="dueDate"></label>
+      <button class="btn btn-primary">Create item</button>
+    </form>
+  </details>
+  <section class="kanban" aria-label="Project task board">
+    <% for (const [key,title] of [['todo','To do'],['doing','In progress'],['done','Done']]) {const tasks=board.tasks.filter(t=>t.status===key); %>
+    <section class="kanban-column">
+      <header><h2><%= title %></h2><span class="badge"><%= tasks.length %></span></header>
+      <% if(!tasks.length){ %><p class="kanban-empty">No items here yet.</p><% } %>
+      <% tasks.forEach(task=>{ %>
+        <article class="card task-card">
+          <% if(task.kind==='milestone'){ %><span class="task-kind">Milestone</span><% } %><h3><%= task.title %></h3>
+          <% if(task.description){ %><p><%= task.description %></p><% } %>
+          <p class="task-meta"><%= task.assignee?.name||'Unassigned' %><% if(task.dueDate){ %> · Due <%= new Date(task.dueDate).toISOString().slice(0,10) %><% } %></p>
+          <form class="task-action" method="post" action="/projects/<%= board.id %>/workspace/tasks/<%= task._id %>/status">
+            <label>Move to<select name="status" class="form-input" aria-label="Status for <%= task.title %>"><% for(const [v,label] of [['todo','To do'],['doing','In progress'],['done','Done']]){ %><option value="<%= v %>" <%= v===task.status?'selected':'' %>><%= label %></option><% } %></select></label>
+            <button class="btn btn-secondary">Move</button>
+          </form>
+          <% if(board.own){ %><form class="task-action" method="post" action="/projects/<%= board.id %>/workspace/tasks/<%= task._id %>/assign"><label>Assign<select name="assignee" class="form-input"><option value="">Unassigned</option><% board.members.forEach(member=>{ %><option value="<%= member._id %>" <%= String(member._id)===String(task.assignee?._id)?'selected':'' %>><%= member.name %></option><% }) %></select></label><button class="btn btn-secondary">Assign</button></form>
+          <form method="post" action="/projects/<%= board.id %>/workspace/tasks/<%= task._id %>/delete"><button class="btn btn-outline">Delete task</button></form><% } %>
+        </article>
+      <% }) %>
+    </section>
+    <% } %>
+  </section>
+</main><%- include('../partials/footer') %></body></html>

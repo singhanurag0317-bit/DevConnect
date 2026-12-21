@@ -5,7 +5,7 @@
 </head><body><div class="navbar-wrapper"><%- include('../partials/navbar') %></div>
 <main class="container-wide community">
   <header class="section-header network-header"><div><h1>Your network</h1><p>Connect with developers and collaborate in private conversations.</p></div><a class="btn btn-primary" href="/developers">Find developers</a></header>
-  <section class="network-summary" aria-label="Notifications"><article class="card"><strong data-pending-count><%= summary.pendingConnections %></strong><span>Incoming requests</span></article><article class="card"><strong data-unread-count><%= summary.unreadMessages %></strong><span>Unread messages</span></article></section>
+  <section class="network-summary" aria-label="Notifications"><article class="card"><strong data-pending-count><%= summary.pendingConnections %></strong><span>Incoming requests</span></article><article class="card"><strong data-unread-count><%= summary.unreadMessages %></strong><span>Unread messages</span></article><article class="card"><strong data-project-count><%= summary.projectNotices %></strong><span><a href="/projects?view=mine"><u>Project notices</u></a></span></article></section>
   <p>New requests and messages update your counters automatically. Refresh this list to see new connections. <a href="/network"><u>Refresh list</u></a></p>
   <section class="network-list">
   <% if (!connections.length) { %><article class="card"><h2>No connections yet</h2><p>Visit a public developer profile and send your first request.</p></article><% } %>

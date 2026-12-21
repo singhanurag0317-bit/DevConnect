@@ -2,7 +2,10 @@ const router = require('express').Router();
 const Project = require('../models/Project');
 const clean = value => typeof value === 'string' ? value.trim() : '';
 const { ROLES, normalizeSkills: tags, rankProjects } = require('../services/matchingService');
-const validId = id => /^[0-9a-f]{24}$/i.test(id);
+const { validId } = require('../services/profileService');
+const {live}=require('../services/liveEvents');
+const workspace=require('../services/workspaceService');
+const {InputError}=require('../services/pagination');
 
 function preferences(query, fallback = '', saved = {}) {
     const rawSkills = query.skills ?? fallback;
@@ -41,14 +44,21 @@ router.get('/', async (req, res) => {
     if (!developer) return res.status(400).send('Check your matching preferences.');
     const mine = req.query.view === 'mine';
     const filter = mine ? { $or: [{ owner: req.user._id }, { 'requests.applicant': req.user._id }] } : {};
-    const projects = await Project.find(filter).sort({ createdAt: -1, _id: -1 }).limit(100)
+    const q=req.query.q??'', open=req.query.open??'';
+    if(typeof q!=='string'||q.length>80||!['','1'].includes(open))throw new InputError('Invalid project search.');
+    if(q.trim()){
+        const literal=new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
+        filter.$and=[{$or:[{title:literal},{pitch:literal}]}];
+    }
+    if(open==='1'){filter.slots={$gt:0};filter.recruitingOpen={$ne:false};}
+    const projects = await Project.find(filter).select('-tasks -repositoryUrl').sort({ createdAt: -1, _id: -1 }).limit(100)
         .populate('owner requests.applicant', 'name').lean();
     const cards = rankProjects(projects.map(project => {
         const owner = String(project.owner?._id) === String(req.user._id);
         const requests = project.requests.filter(r => owner || String(r.applicant?._id) === String(req.user._id));
         return { ...project, owner, requests, creator: project.owner?.name || 'Former member' };
     }), developer);
-    res.render('pages/projects', { user: req.user, demo: false, cards, developer, roles: ROLES, mine });
+    res.render('pages/projects', { user: req.user, demo: false, cards, developer, roles: ROLES, mine, q, open });
 });
 
 router.post('/', async (req, res) => {
@@ -69,10 +79,12 @@ router.post('/:id/join', async (req, res) => {
     if (!validId(req.params.id) || !message || message.length > 200) return res.sendStatus(400);
     const applicant = req.user._id;
     const result = await Project.updateOne({
-        _id: req.params.id, owner: { $ne: applicant }, slots: { $gt: 0 },
+        _id: req.params.id, owner: { $ne: applicant }, slots: { $gt: 0 }, recruitingOpen:{$ne:false}, 'requests.199':{$exists:false},
         'requests.applicant': { $ne: applicant }
     }, { $push: { requests: { applicant, message, status: 'pending' } } });
     if (!result.modifiedCount) return res.status(409).send('Already requested, unavailable or your own project.');
+    const project=await Project.findById(req.params.id).select('owner');
+    if(project)live.publish(project.owner,applicant);
     res.redirect(303, '/projects?view=mine');
 });
 
@@ -85,9 +97,43 @@ router.post('/:id/review/:request', async (req, res) => {
     const result = await Project.updateOne({
         _id: id, owner: req.user._id, ...(accepting && { slots: { $gt: 0 } }),
         requests: { $elemMatch: { _id: request, status: 'pending' } }
-    }, { $set: { 'requests.$.status': decision }, ...(accepting && { $inc: { slots: -1 } }) });
+    }, { $set: { 'requests.$.status': decision, 'requests.$.reviewedAt':new Date(), 'requests.$.seenAt':null }, ...(accepting && { $inc: { slots: -1 } }) });
     if (!result.modifiedCount) return res.status(409).send('Review unavailable. Refresh your projects.');
+    const project=await Project.findById(id).select('requests');
+    const reviewed=project?.requests.id(request);if(reviewed)live.publish(req.user._id,reviewed.applicant);
     res.redirect(303, '/projects?view=mine');
 });
 
+router.post('/:id/withdraw',async(req,res)=>{
+    if(!validId(req.params.id))return res.sendStatus(404);
+    const result=await Project.updateOne({_id:req.params.id,requests:{$elemMatch:{applicant:req.user._id,status:'pending'}}},
+        {$pull:{requests:{applicant:req.user._id,status:'pending'}}});
+    if(!result.modifiedCount)throw new InputError('Pending request not found.',404);
+    const project=await Project.findById(req.params.id).select('owner');
+    if(project)live.publish(project.owner,req.user._id);
+    res.redirect(303,'/projects?view=mine');
+});
+router.post('/:id/recruitment',async(req,res)=>{
+    if(!validId(req.params.id)||!['true','false'].includes(req.body?.open))throw new InputError('Invalid recruitment state.');
+    const result=await Project.updateOne({_id:req.params.id,owner:req.user._id},{$set:{recruitingOpen:req.body.open==='true'}});
+    if(!result.matchedCount)throw new InputError('Project not found.',404);
+    res.redirect(303,'/projects?view=mine');
+});
+router.post('/:id/seen',async(req,res)=>{
+    if(!validId(req.params.id))return res.sendStatus(404);
+    await Project.updateOne({_id:req.params.id,requests:{$elemMatch:{applicant:req.user._id,status:{$in:['accepted','declined']},reviewedAt:{$exists:true},seenAt:null}}},
+        {$set:{'requests.$.seenAt':new Date()}});
+    live.publish(req.user._id);
+    res.redirect(303,'/projects?view=mine');
+});
+router.get('/:id/workspace',async(req,res)=>{
+    const board=await workspace.readWorkspace(req.params.id,req.user._id);
+    res.render('pages/workspace',{user:req.user,board});
+});
+const back=(req,res)=>res.redirect(303,'/projects/'+req.params.id+'/workspace');
+router.post('/:id/workspace/tasks',async(req,res)=>{await workspace.addTask(req.params.id,req.user._id,req.body);back(req,res)});
+router.post('/:id/workspace/tasks/:task/status',async(req,res)=>{await workspace.moveTask(req.params.id,req.params.task,req.user._id,req.body?.status);back(req,res)});
+router.post('/:id/workspace/tasks/:task/assign',async(req,res)=>{await workspace.assignTask(req.params.id,req.params.task,req.user._id,req.body?.assignee);back(req,res)});
+router.post('/:id/workspace/tasks/:task/delete',async(req,res)=>{await workspace.removeTask(req.params.id,req.params.task,req.user._id);back(req,res)});
+router.post('/:id/workspace/repository',async(req,res)=>{await workspace.setRepository(req.params.id,req.user._id,req.body?.url);back(req,res)});
 module.exports = router;
