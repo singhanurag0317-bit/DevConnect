@@ -1,6 +1,8 @@
 # DevConnect
 
-A developer community for recruiting teammates and sharing engineering notes. Try the [skill matching board](#find-teammates) without an account. Create a post, find it in the community feed, and use the post page to see the author and related writing.
+A developer community for recruiting teammates and sharing engineering notes. Try the [interactive skill-matching demo](https://devconnect-1y5l.onrender.com/projects/demo) without an account. Create a post, find it in the community feed, and use the post page to see the author and related writing.
+
+**[Live application](https://devconnect-1y5l.onrender.com/)** · [Interactive matching demo](https://devconnect-1y5l.onrender.com/projects/demo) · [Readiness endpoint](https://devconnect-1y5l.onrender.com/health)
 
 **Stack:** Node.js · Express · EJS · MongoDB · Mongoose
 
@@ -12,7 +14,7 @@ A developer community for recruiting teammates and sharing engineering notes. Tr
 2. Sign in and publish a short note. Example: **When to paginate a feed**: “Return the newest 20 posts first. Load the rest as the reader scrolls.”
 3. Open **Explore** to find the note in the community feed. Open its detail page to see the author and the full text.
 
-The screenshot uses fictional data loaded into the local app for the preview. No public deployment is needed for the walkthrough.
+The screenshot uses fictional data loaded into the local app for the preview. You can run the walkthrough locally; the hosted matching demo also uses explicitly labeled fictional teams.
 
 ## Run locally
 
@@ -149,7 +151,11 @@ REQUIRE_EMAIL_VERIFICATION=true only after successfully testing mail delivery.
 
 ## Deployment
 
-See [Deployment and operations](docs/DEPLOYMENT.md) for Docker Compose, Render, MongoDB Atlas and transactional email setup. Use `npm run smoke` to check a local or hosted application. No live URL is claimed until an actual hosted instance has passed verification.
+See [Deployment and operations](docs/DEPLOYMENT.md) for Docker Compose, Render, MongoDB Atlas and transactional email setup. Use `npm run smoke` to check a local or hosted application.
+
+The live application runs on Render Free with MongoDB Atlas Free in Oregon. The production deployment of `c1a7d10` was verified on 21 December 2026: the database readiness endpoint returned `{"status":"ready"}`, the public landing page and developer directory loaded, the developer API returned a valid paginated response, and the matching demo reordered results when skills changed. Account workflows have automated local browser and database integration coverage; this public verification did not create accounts or seed public production data.
+
+Free compute can sleep after inactivity, so the first request may be slow. The hosted database is newly provisioned; older records have not been migrated. Transactional email delivery is not configured or verified on the live deployment, so production email verification and password-reset delivery should not be claimed.
 
 ## Browser verification and benchmark
 
