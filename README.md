@@ -146,7 +146,7 @@ Account settings contains email ownership verification and password change.
 Password recovery is available from sign in when transactional email is configured. For SMTP, set
 SMTP_HOST, SMTP_PORT (465 or 587), SMTP_USER, SMTP_PASS and MAIL_FROM through your
 host's secret manager, and APP_ORIGIN to the exact application origin. Never
-commit credentials. On Render use the HTTPS email provider documented in [Deployment and operations](docs/DEPLOYMENT.md) instead. The application can run without email delivery; enable
+commit credentials. On Render use Brevo or Resend over HTTPS as documented in [Deployment and operations](docs/DEPLOYMENT.md) instead. Brevo requires BREVO_API_KEY and BREVO_SENDER_EMAIL; the sender must be verified. Free-mail sending domains may be rewritten by the provider. The application can run without email delivery; enable
 REQUIRE_EMAIL_VERIFICATION=true only after successfully testing mail delivery.
 
 ## Deployment
