@@ -1,20 +1,30 @@
 # DevConnect
 
-A developer community for recruiting teammates and sharing engineering notes. Try the [interactive skill-matching demo](https://devconnect-1y5l.onrender.com/projects/demo) without an account. Create a post, find it in the community feed, and use the post page to see the author and related writing.
+Find teammates by skills, role and weekly availability. Each recommendation shows how those three factors affect the score. Once a team forms, members can share engineering notes and work together in a project workspace.
 
 **[Live application](https://devconnect-1y5l.onrender.com/)** · [Interactive matching demo](https://devconnect-1y5l.onrender.com/projects/demo) · [Readiness endpoint](https://devconnect-1y5l.onrender.com/health)
 
 **Stack:** Node.js · Express · EJS · MongoDB · Mongoose
 
-![DevConnect dashboard showing a sample engineering note, captured locally with fictional data](docs/dashboard-preview.webp)
+![Current matching board with fictional teams and an expanded fit explanation](docs/matching-preview.webp)
 
-## Try a 60-second walkthrough
+## Try matching without an account
+
+1. Open the [demo](https://devconnect-1y5l.onrender.com/projects/demo) and enter `react, node.js` under **Your skills**.
+2. Select **Full stack**, set weekly availability to 6 hours and choose **Find matches**.
+3. Change just the hours and compare the score breakdowns for the same three fictional teams.
+
+[Scoring rules](docs/MATCHING.md) · [Test for two approvals competing for the last spot](tests/projects.test.js#L82-L89)
+
+## Publish a note locally
 
 1. Open the app and create a **local test account**. Use a fictional address such as `demo@example.test`.
 2. Sign in and publish a short note. Example: **When to paginate a feed**: “Return the newest 20 posts first. Load the rest as the reader scrolls.”
 3. Open **Explore** to find the note in the community feed. Open its detail page to see the author and the full text.
 
-The screenshot uses fictional data loaded into the local app for the preview. You can run the walkthrough locally; the hosted matching demo also uses explicitly labeled fictional teams.
+![DevConnect dashboard showing a sample engineering note, captured locally with fictional data](docs/dashboard-preview.webp)
+
+The screenshots use fictional data.
 
 ## Run locally
 
@@ -46,7 +56,6 @@ The [API routes](routes/postRoutes.js) expose separate JSON endpoints for posts.
 
 ## Find teammates
 
-![Current matching board with fictional teams and an expanded fit explanation](docs/matching-preview.webp)
 
 After starting the app, open [the interactive demo](http://localhost:5000/projects/demo). Switch the skills from React and Node.js to Python and SQL to see the team order change. The sample teams are fictional.
 
