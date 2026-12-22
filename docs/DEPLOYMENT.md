@@ -33,11 +33,21 @@ with a shared provider.
 4. Set APP_ORIGIN to the exact public HTTPS URL if using a custom domain; on
    Render the application uses the platform's RENDER_EXTERNAL_URL by default.
    Verify origin checks, cookies and proxy topology before setting TRUST_PROXY_HOPS.
-5. Configure transactional email via RESEND_API_KEY and MAIL_FROM (authorized
-   sender domain), or an SMTP provider on hosts permitting SMTP traffic. Render
-   free web services block the standard SMTP ports. Test verification and
-   password recovery using a consenting test address before enabling
-   REQUIRE_EMAIL_VERIFICATION=true. Email is disabled without provider settings.
+5. Configure transactional email using one HTTPS provider: Brevo
+   (BREVO_API_KEY, BREVO_SENDER_EMAIL and optional BREVO_SENDER_NAME)
+   or Resend (RESEND_API_KEY and MAIL_FROM). Use a verified sender and keep the
+   provider key only in the host's secret manager. With Brevo, restrict the API
+   key to transactional email, check delivery and free-tier limits, and prefer
+   an authenticated sending domain for reliable delivery. Free-mail senders may
+   be rewritten by the provider. Account emails contain single-use expiring
+   links; treat provider logs and mail contents as sensitive and avoid marketing
+   tracking or unnecessary content retention where the provider permits. SMTP
+   is also supported on hosts that permit SMTP traffic; Render free web services
+   block the standard SMTP ports. When several providers are configured, Resend
+   is preferred to Brevo, then SMTP. Failed requests are not retried with a
+   different provider. Test verification and password recovery using a consenting
+   address before enabling REQUIRE_EMAIL_VERIFICATION=true. Email is disabled
+   without a complete provider configuration.
 6. Once a public URL is healthy, run SMOKE_URL=https://your-service npm run smoke,
    then create synthetic accounts via the UI, exercise matching, connections,
    a post, message exchange, accepted project membership and task movement.
@@ -62,3 +72,4 @@ Provider references:
 - https://render.com/docs/outbound-ip-addresses
 - https://www.mongodb.com/docs/atlas/connect-to-database-deployment/
 - https://resend.com/features/email-api
+- https://developers.brevo.com/reference/sendtransacemail
