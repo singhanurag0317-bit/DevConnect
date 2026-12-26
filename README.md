@@ -4,7 +4,7 @@ Find teammates by skills, role and weekly availability. Each recommendation show
 
 **[Live application](https://devconnect-1y5l.onrender.com/)** · [Interactive matching demo](https://devconnect-1y5l.onrender.com/projects/demo) · [Readiness endpoint](https://devconnect-1y5l.onrender.com/health)
 
-**Stack:** Node.js · Express · EJS · MongoDB · Mongoose
+**Stack:** Node.js · Express · EJS · MongoDB · Mongoose · Server-Sent Events · Brevo · Playwright · GitHub Actions
 
 ![Current matching board with fictional teams and an expanded fit explanation](docs/matching-preview.webp)
 
@@ -15,6 +15,18 @@ Find teammates by skills, role and weekly availability. Each recommendation show
 3. Change just the hours and compare the score breakdowns for the same three fictional teams.
 
 [Scoring rules](docs/MATCHING.md) · [Test for two approvals competing for the last spot](tests/projects.test.js#L82-L89)
+
+## Engineering highlights
+
+| Feature | Implementation evidence |
+| --- | --- |
+| Explainable recommendations | [Weighted skill, role and availability scoring](docs/MATCHING.md); up to 100 recent candidates; per-factor explanations |
+| Reliable project recruitment | [Atomic MongoDB approval and last-seat race test](tests/projects.test.js) |
+| Real-time collaboration | [Authorized connections, persistent messages and SSE refresh hints](docs/ARCHITECTURE.md); member-only Kanban workspaces |
+| Account security | [Revocable sessions and single-use recovery tokens](services/accountService.js), secure cookies, ownership checks and verified-email write policy |
+| Quality and deployment | [37 passing tests across three suites](https://github.com/singhanurag0317-bit/DevConnect/actions/runs/51900202737); Render and MongoDB Atlas; public readiness endpoint |
+
+[Architecture and API contract](docs/ARCHITECTURE.md) · [Interview walkthrough and design trade-offs](docs/INTERVIEW.md) · [Deployment and operations](docs/DEPLOYMENT.md)
 
 ## Publish a note locally
 
@@ -52,7 +64,7 @@ Open [localhost:5000](http://localhost:5000). The app connects to MongoDB before
 | Store the post with its author and timestamps | [Mongoose post model](models/Post.js) |
 | Query posts newest-first and render the community feed | [Express view routes](routes/viewRoutes.js) and [Explore template](views/pages/explore.ejs) |
 
-The [API routes](routes/postRoutes.js) expose separate JSON endpoints for posts. This is a learning project; use synthetic data for local evaluation, not real accounts or production data.
+The [API routes](routes/postRoutes.js) expose separate JSON endpoints for posts. Use synthetic data for local evaluation and fictional demo content, not private information or production data.
 
 ## Find teammates
 
@@ -156,15 +168,24 @@ Password recovery is available from sign in when transactional email is configur
 SMTP_HOST, SMTP_PORT (465 or 587), SMTP_USER, SMTP_PASS and MAIL_FROM through your
 host's secret manager, and APP_ORIGIN to the exact application origin. Never
 commit credentials. On Render use Brevo or Resend over HTTPS as documented in [Deployment and operations](docs/DEPLOYMENT.md) instead. Brevo requires BREVO_API_KEY and BREVO_SENDER_EMAIL; the sender must be verified. Free-mail sending domains may be rewritten by the provider. The application can run without email delivery; enable
-REQUIRE_EMAIL_VERIFICATION=true only after successfully testing mail delivery.
+REQUIRE_EMAIL_VERIFICATION=true only after successfully testing mail delivery. Account-action pages use origin-only referrers to keep recovery tokens out of Referer without disabling same-origin form protection.
 
 ## Deployment
 
 See [Deployment and operations](docs/DEPLOYMENT.md) for Docker Compose, Render, MongoDB Atlas and transactional email setup. Use `npm run smoke` to check a local or hosted application.
 
-The live application runs on Render Free with MongoDB Atlas Free in Oregon. The production deployment of `c1a7d10` was verified on 21 December 2026: the database readiness endpoint returned `{"status":"ready"}`, the public landing page and developer directory loaded, the developer API returned a valid paginated response, and the matching demo reordered results when skills changed. Account workflows have automated local browser and database integration coverage; this public verification did not create accounts or seed public production data.
+The live application runs on Render Free with MongoDB Atlas Free in Oregon and Brevo for transactional email. Runtime commit [`6981819`](https://github.com/singhanurag0317-bit/DevConnect/commit/69818193fda5f576c024adb9a6540e111745e6d0) was deployed and verified on **26 December 2026**.
 
-Free compute can sleep after inactivity, so the first request may be slow. The hosted database is newly provisioned; older records have not been migrated. Transactional email delivery is not configured or verified on the live deployment, so production email verification and password-reset delivery should not be claimed.
+| Acceptance check | Result |
+| --- | --- |
+| Production build and database readiness | Healthy; `/health` returned `{"status":"ready"}` |
+| Public matching board | Live demo ranked the Python/SQL team first when skills changed |
+| Account registration and sign-in | Successful with a consenting test account |
+| Email verification and recovery | Both transactional messages reached the inbox; account showed Verified; password reset revoked the previous session and sign-in with the new credential succeeded |
+| Verified-email policy | Enabled in production; verified user retained access to publishing; unverified writes and token reuse covered by integration tests |
+| Automated quality checks | [29 unit/HTTP + 6 isolated MongoDB integration + 2 browser tests](https://github.com/singhanurag0317-bit/DevConnect/actions/runs/51900202737), 37 passed and zero failed; the production dependency audit reported zero known vulnerabilities at test time |
+
+The public matching demo remains accessible without registration. Screenshots and CI use fictional data. Free compute can sleep after inactivity; this is a portfolio deployment, not an availability guarantee. The hosted database is newly provisioned and older records were not migrated. Brevo uses a verified free-mail sender that may be rewritten to its provider-managed sending domain; a custom authenticated domain and shared production-scale infrastructure are future improvements. No production load-test or independent security-audit claim is made.
 
 ## Browser verification and benchmark
 
@@ -177,6 +198,6 @@ npm run benchmark:matching
 
 The fixture test checks 16 screens at mobile and desktop widths, the editor,
 theme persistence and automated accessibility criteria in both themes. The full browser
-walkthrough uses two fictional accounts and a dedicated temporary database.
+walkthrough uses two fictional accounts, a dedicated temporary database, and mocked transactional email delivery to verify account forms and recovery end-to-end. The live email delivery check above is separate.
 The matching benchmark reports synthetic CPU-only timings for repeatable
 candidate counts; it is not a production latency or throughput claim.
