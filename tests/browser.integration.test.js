@@ -5,15 +5,21 @@ const {randomUUID}=require('node:crypto');
 const {chromium}=require('playwright');
 const mongoose=require('mongoose');
 const app=require('../app'),User=require('../models/User'),Project=require('../models/Project'),Connection=require('../models/Connection'),Session=require('../models/Session'),Post=require('../models/Post'),Message=require('../models/Message');
-test('browser walkthrough: sign in, publish, connect and live message, approve and complete milestone',{timeout:120000},async t=>{
+test('browser walkthrough: sign in, publish, connect, message, collaborate, verify email and recover account',{timeout:120000},async t=>{
     process.env.JWT_SECRET=randomUUID();
     await mongoose.connect(process.env.TEST_MONGO_URI||'mongodb://127.0.0.1:27017',{dbName:'devconnect_browser_'+randomUUID(),serverSelectionTimeoutMS:4000});
-    t.after(async()=>{await mongoose.connection.dropDatabase();await mongoose.disconnect()});
+    let server,browser;
+    // Close browser/SSE connections before shutting down the server and database,
+    // including when an assertion fails midway through the walkthrough.
+    t.after(async()=>{
+        if(browser)await browser.close();
+        if(server){server.closeAllConnections();await new Promise(r=>server.close(r));}
+        await mongoose.connection.dropDatabase();await mongoose.disconnect();
+    });
     await Promise.all([User,Project,Connection,Session,Post,Message].map(m=>m.init()));
-    const server=app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(r=>{server.closeAllConnections();server.close(r)}));
+    server=app.listen(0,'127.0.0.1');await once(server,'listening');
     const base='http://127.0.0.1:'+server.address().port;
-    const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH&&{executablePath:process.env.CHROMIUM_PATH}),args:['--no-sandbox']});
-    t.after(()=>browser.close());
+    browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH&&{executablePath:process.env.CHROMIUM_PATH}),args:['--no-sandbox']});
     const password='test-password123';
     const alice=await User.create({name:'Alice',email:'alice@example.test',password,skills:['react'],preferredRole:'Frontend'});
     const bob=await User.create({name:'Bob',email:'bob@example.test',password,skills:['react'],preferredRole:'Frontend'});
@@ -50,5 +56,46 @@ test('browser walkthrough: sign in, publish, connect and live message, approve a
     await b.locator('select[name=status]').selectOption('done');await b.getByRole('button',{name:'Move',exact:true}).click();await b.getByText('1 of 1 items complete').waitFor();
     assert.equal((await Project.findById(project._id)).tasks[0].status,'done');
     await b.locator('.mobile-nav summary').click();await b.locator('.mobile-nav-panel').getByRole('link',{name:'Network'}).waitFor();
+    // Browser account forms must retain an authentic same-origin Origin while
+    // preventing bearer-token links from leaking through Referer.
+    a.setDefaultTimeout(10000);
+    // The account regression does not require live event streams.
+    await a.addInitScript(()=>{Object.defineProperty(window,'EventSource',{value:undefined});});
+    const mail=require('../services/mailService'),sent=[];
+    t.mock.method(mail,'configured',()=>true);
+    t.mock.method(mail,'origin',()=>base);
+    t.mock.method(mail,'deliver',async message=>sent.push(message));
+    async function submitAccount(path,button){
+        const responsePromise=a.waitForResponse(r=>r.url()===base+path&&r.request().method()==='POST',{timeout:10000});
+        await a.getByRole('button',{name:button,exact:true}).click();
+        const response=await responsePromise;
+        assert.equal(response.status(),200);
+        const headers=await response.request().allHeaders();
+        assert.equal(headers.origin,base);
+        assert.ok(!headers.referer||!headers.referer.includes('token='),'Bearer token must not be in Referer');
+        return response;
+    }
+    const accountPage=await a.goto(base+'/account');
+    assert.equal(accountPage.headers()['referrer-policy'],'strict-origin');
+    assert.match(accountPage.headers()['cache-control'],/\bno-store\b/);
+    await submitAccount('/account/verify/send','Send verification email');
+    assert.equal(sent.length,1);
+    const verifyLink=sent[0].text.match(/https?:\/\/\S+/)[0];
+    await a.goto(verifyLink);
+    assert.equal((await User.findById(alice.id)).emailVerifiedAt,null);
+    await submitAccount('/account/verify','Verify my email');
+    assert.ok((await User.findById(alice.id)).emailVerifiedAt);
+    await a.goto(base+'/account/forgot');
+    await a.getByLabel('Email',{exact:true}).fill(alice.email);
+    await submitAccount('/account/forgot','Send reset link');
+    assert.equal(sent.length,2);
+    const resetLink=sent[1].text.match(/https?:\/\/\S+/)[0];
+    await a.goto(resetLink);
+    await a.getByLabel('New password',{exact:true}).fill('new-test-password123');
+    await submitAccount('/account/reset','Reset password');
+    await a.getByText('Password reset. Sign in using your new password.').waitFor();
+    await a.goto(base+'/auth/login');await a.locator('#email').fill(alice.email);
+    await a.locator('#password').fill('new-test-password123');
+    await Promise.all([a.waitForURL('**/dashboard'),a.getByRole('button',{name:'Sign in',exact:true}).click()]);
     await a.context().close();await b.context().close();
 });

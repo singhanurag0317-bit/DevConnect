@@ -6,7 +6,10 @@ const session=require('../services/authService');
 const requireLogin=(req,res,next)=>req.user?next():res.redirect('/auth/login');
 const { limiter }=require('../middlewares/rateLimit');
 const emailLimit=limiter({max:5,windowMs:15*60_000});
-router.use((req,res,next)=>{res.set({'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});next()});
+// Origin-only referrers keep verification/reset tokens out of Referer while
+// allowing the browser to include a non-opaque Origin on same-origin form POSTs.
+// Do not weaken the application's cross-origin request guard.
+router.use((req,res,next)=>{res.set({'Cache-Control':'no-store','Referrer-Policy':'strict-origin'});next()});
 router.get('/',auth.getCurrentUser,requireLogin,(req,res)=>res.render('pages/account',{user:req.user,mailConfigured:mail.configured(),notice:null}));
 router.post('/verify/send',emailLimit,auth.getCurrentUser,requireLogin,async(req,res)=>{
     await account.requestVerification(req.user);
