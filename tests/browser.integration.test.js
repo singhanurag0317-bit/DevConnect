@@ -5,7 +5,7 @@ const {randomUUID}=require('node:crypto');
 const {chromium}=require('playwright');
 const mongoose=require('mongoose');
 const app=require('../app'),User=require('../models/User'),Project=require('../models/Project'),Connection=require('../models/Connection'),Session=require('../models/Session'),Post=require('../models/Post'),Message=require('../models/Message');
-test('browser walkthrough: sign in, publish, connect and live message, approve and complete milestone',{timeout:120000},async t=>{
+test('browser walkthrough: sign in, publish, connect, message, collaborate, verify email and recover account',{timeout:120000},async t=>{
     process.env.JWT_SECRET=randomUUID();
     await mongoose.connect(process.env.TEST_MONGO_URI||'mongodb://127.0.0.1:27017',{dbName:'devconnect_browser_'+randomUUID(),serverSelectionTimeoutMS:4000});
     t.after(async()=>{await mongoose.connection.dropDatabase();await mongoose.disconnect()});
@@ -50,5 +50,43 @@ test('browser walkthrough: sign in, publish, connect and live message, approve a
     await b.locator('select[name=status]').selectOption('done');await b.getByRole('button',{name:'Move',exact:true}).click();await b.getByText('1 of 1 items complete').waitFor();
     assert.equal((await Project.findById(project._id)).tasks[0].status,'done');
     await b.locator('.mobile-nav summary').click();await b.locator('.mobile-nav-panel').getByRole('link',{name:'Network'}).waitFor();
+    // Browser account forms must retain an authentic same-origin Origin while
+    // preventing bearer-token links from leaking through Referer.
+    const mail=require('../services/mailService'),sent=[];
+    t.mock.method(mail,'configured',()=>true);
+    t.mock.method(mail,'origin',()=>base);
+    t.mock.method(mail,'deliver',async message=>sent.push(message));
+    async function submitAccount(path,button){
+        const responsePromise=a.waitForResponse(r=>r.url()===base+path&&r.request().method()==='POST');
+        await a.getByRole('button',{name:button,exact:true}).click();
+        const response=await responsePromise;
+        assert.equal(response.status(),200);
+        const headers=await response.request().allHeaders();
+        assert.equal(headers.origin,base);
+        assert.ok(!headers.referer||!headers.referer.includes('token='),'Bearer token must not be in Referer');
+        return response;
+    }
+    const accountPage=await a.goto(base+'/account');
+    assert.equal(accountPage.headers()['referrer-policy'],'strict-origin');
+    assert.equal(accountPage.headers()['cache-control'],'no-store');
+    await submitAccount('/account/verify/send','Send verification email');
+    assert.equal(sent.length,1);
+    const verifyLink=sent[0].text.match(/https?:\/\/\S+/)[0];
+    await a.goto(verifyLink);
+    assert.equal((await User.findById(alice.id)).emailVerifiedAt,null);
+    await submitAccount('/account/verify','Verify my email');
+    assert.ok((await User.findById(alice.id)).emailVerifiedAt);
+    await a.goto(base+'/account/forgot');
+    await a.getByLabel('Email',{exact:true}).fill(alice.email);
+    await submitAccount('/account/forgot','Send reset link');
+    assert.equal(sent.length,2);
+    const resetLink=sent[1].text.match(/https?:\/\/\S+/)[0];
+    await a.goto(resetLink);
+    await a.getByLabel('New password',{exact:true}).fill('new-test-password123');
+    await submitAccount('/account/reset','Reset password');
+    await a.getByText('Password reset. Sign in using your new password.').waitFor();
+    await a.goto(base+'/auth/login');await a.locator('#email').fill(alice.email);
+    await a.locator('#password').fill('new-test-password123');
+    await Promise.all([a.waitForURL('**/dashboard'),a.getByRole('button',{name:'Sign in',exact:true}).click()]);
     await a.context().close();await b.context().close();
 });
