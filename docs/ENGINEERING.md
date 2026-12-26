@@ -1,6 +1,12 @@
 # DevConnect engineering checklist
 Audit date: 19 December 2026. Baseline: main at 7f2b698152c5e50e4d0a5357289cd1cbc2f365b2.
 
+## Final acceptance status — 26 December 2026
+
+The agreed portfolio scope is implemented and deployed. [Final runtime code](https://github.com/singhanurag0317-bit/DevConnect/commit/69818193fda5f576c024adb9a6540e111745e6d0) passed [CI](https://github.com/singhanurag0317-bit/DevConnect/actions/runs/51900202737): 29 unit/HTTP tests, 6 MongoDB integration tests and 2 browser tests (37 total, zero failed). The production dependency audit reported zero known vulnerabilities at the time of the run. The isolated browser walkthrough now includes real account verification and password-reset forms with mocked mail, in addition to social and team workflows. Production acceptance separately verified successful registration, verification and password-reset email delivery via Brevo, persisted email ownership, session invalidation and sign-in with the reset credential. The verified-email write policy is enabled and the public demo and database health endpoint are working.
+
+The dated audit and intermediate checkpoints below are historical, not current outstanding tasks. Commercial scale remains outside the portfolio scope: real production load testing, multi-instance events and quotas, an authenticated custom sending domain, and independent security review remain future work. Older database records were not migrated. See [current deployment and limitations](../README.md#deployment) and [interview walkthrough](INTERVIEW.md).
+
 ## Baseline audit
 
 The text source tree, package manifest/lockfile, schemas, routes, controllers,
@@ -27,21 +33,21 @@ pages working; share pure domain services and API contracts first. Add React/Typ
 incrementally only where client-side state (chat, Kanban) justifies it. Do not add
 Redis/BullMQ until real measured workload or cross-instance messaging requires them.
 
-## Delivery checklist (updated 21 December 2026)
+## Delivery checklist (final scope updated 26 December 2026)
 
 - [x] Phase 0: source and GitHub history audit.
 - [x] Phase 1: shared services, input validation, central errors, consistent APIs and configuration.
-- [x] Phase 2: session revocation, verification/recovery flows (mail provider setup pending), permission-aware professional profiles.
+- [x] Phase 2: session revocation, verification/recovery flows and verified production email delivery, permission-aware professional profiles.
 - [x] Phase 3: richer project discovery and application lifecycle; preserve atomic last-seat update.
 - [x] Phase 4: explainable, tested skill and preference matching; document complexity; no ML claims.
 - [x] Phase 5: technical posting, Markdown, comments, connections and cursor feed.
 - [x] Phase 6: authorised real-time messaging, notifications and reconnection.
 - [x] Phase 7: membership-based workspace, Kanban, milestones and repository links.
-- [ ] Phase 8: indexes, query plans, concurrency, rate limits, health, reproducible benchmarks (production load checks pending).
-- [ ] Phase 9: responsive original UI, theme and fixture browser checks (complete CI gate required).
-- [ ] Phase 10: CI, integration, E2E, security, accessibility and performance checks.
-- [ ] Phase 11: sustainable hosting and separate synthetic demo data, deployment verification.
-- [ ] Phase 12: README, architecture/schema/API docs, interview prep; refresh preview screenshots after deployment.
+- [x] Phase 8: indexes, isolated query plans, concurrency, rate limits, health and reproducible synthetic benchmarks. Real production load checks remain future work.
+- [x] Phase 9: responsive original UI, theme and fixture browser checks in passing CI.
+- [x] Phase 10: CI, integration, E2E, dependency audit, automated accessibility and bounded-query performance checks within portfolio scope.
+- [x] Phase 11: free hosting, separate synthetic demo data and live deployment/transactional email verification.
+- [x] Phase 12: README, architecture/schema/API docs, interview prep and labeled fictional preview screenshots.
 
 ## Foundation change (first follow-up)
 

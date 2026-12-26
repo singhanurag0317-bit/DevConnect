@@ -53,6 +53,12 @@ with a shared provider.
    a post, message exchange, accepted project membership and task movement.
    Delete or clearly label synthetic data.
 
+## Live acceptance checkpoint
+
+On 26 December 2026 the Render service running code `6981819` passed database readiness and live public matching checks. Brevo verification and reset emails arrived at a consenting test address. Verification persisted, the previous session was invalidated after reset, and sign-in with the reset credential succeeded. The production environment sets `REQUIRE_EMAIL_VERIFICATION=true`; the verified account could access its publishing form after the successful redeploy. The public matching preview is unauthenticated. The browser suite tests account POSTs with an origin-only referrer policy: full token-bearing URLs are not sent as Referer, and mismatching origins are still blocked.
+
+Keep the default local/Blueprint verification flag false until a new environment's provider is configured and tested. Free hosting has cold starts; the existing hosted database is separate from the unrecovered legacy database. The provider may rewrite free-mail sender addresses. Do not rely on free-tier email delivery as a commercial service-level guarantee.
+
 ## Quality and maintenance
 
 - PRs must pass dependency audits, database-independent tests and isolated
