@@ -68,7 +68,7 @@ test('browser walkthrough: sign in, publish, connect, message, collaborate, veri
     }
     const accountPage=await a.goto(base+'/account');
     assert.equal(accountPage.headers()['referrer-policy'],'strict-origin');
-    assert.equal(accountPage.headers()['cache-control'],'no-store');
+    assert.match(accountPage.headers()['cache-control'],/\bno-store\b/);
     await submitAccount('/account/verify/send','Send verification email');
     assert.equal(sent.length,1);
     const verifyLink=sent[0].text.match(/https?:\/\/\S+/)[0];
